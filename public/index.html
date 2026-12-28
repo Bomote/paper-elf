@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paper Elf</title>
+<style>:root{color-scheme:light dark}body{font:16px system-ui;max-width:42rem;margin:auto;padding:1rem}article{border:1px solid #8886;border-radius:8px;padding:1rem;margin:1rem 0}blockquote{opacity:.7;margin:.3rem 0}pre{white-space:pre-wrap}</style>
+<h1>Paper Elf</h1><button id="check">Check now</button> <span id="msg"></span>
+<h2>Deadlines</h2><ul id="due"></ul><div id="docs"></div>
+<script>
+const $=id=>document.getElementById(id);
+let key=prompt("Access key")||"";
+// textContent only: document text is never treated as HTML.
+const el=(tag,text,parent)=>{const n=document.createElement(tag);n.textContent=text;parent.append(n);return n};
+function render(docs){
+  $("docs").replaceChildren();$("due").replaceChildren();
+  docs.flatMap(d=>(d.result?.actions||[]).filter(a=>a.due).map(a=>({...a,name:d.name})))
+    .sort((a,b)=>a.due.localeCompare(b.due)).forEach(a=>el("li",`${a.due}: ${a.task} (${a.name})`,$("due")));
+  for(const d of docs){
+    const c=el("article","",$("docs")),r=d.result;el("h3",d.name,c);
+    if(d.status==="failed"){el("p","Failed: "+d.error+" (Check now retries it)",c);continue}
+    if(d.status==="unreadable")el("p","I couldn’t read this clearly. Upload a sharper copy.",c);
+    el("p",[r.sender,r.type,r.amount].filter(Boolean).join(" · "),c);el("p",r.summary,c);
+    for(const a of r.actions){el("p",`To do: ${a.task} (${a.due||"no clear date"})`,c);el("blockquote",a.quote,c)}
+    el("h4",r.warnings.length?`${r.warnings.length} warning sign(s)`:"No warning signs spotted (this doesn’t prove it’s genuine)",c);
+    for(const w of r.warnings){el("p",w.reason,c);el("blockquote",w.quote,c);el("p","Verify: "+w.verify,c)}
+    if(r.draftReply){el("h4","Draft reply",c);el("pre",r.draftReply,c)}
+  }
+}
+async function call(path,method="GET"){
+  $("msg").textContent="Working…";$("check").disabled=true;
+  try{const res=await fetch(path,{method,headers:{"x-app-key":key}}),body=await res.json();
+    if(!res.ok)throw new Error(body.error);render(body);$("msg").textContent=""}
+  catch(e){$("msg").textContent=e.message}
+  $("check").disabled=false;
+}
+$("check").onclick=()=>call("/api/check","POST");call("/api/docs");
+</script></html>

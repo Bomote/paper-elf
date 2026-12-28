@@ -1,0 +1,25 @@
+# Paper Elf
+Drop a PDF or photo of a letter or bill into a Box folder. Paper Elf explains it, lists deadlines, flags warning signs and drafts a reply.
+
+## Setup (inside your Sprite)
+1. In the Fly.io dashboard, add a **Box** connector and allow your Sprite to use it.
+2. Run `sprite-env connectors find box` and copy the gateway URL.
+3. Create a Box folder. Its ID is the number at the end of its web address.
+4. Get a Gemini API key from Google AI Studio, or add a Gemini connector.
+
+```
+npm install
+export BOX_GATEWAY="http://sprite.internal/v1/gateway/box/<connection_id>"
+export BOX_FOLDER_ID="123456789"
+export GEMINI_API_KEY="..."        # or GEMINI_GATEWAY="<gemini connector URL>"
+export APP_KEY="a-long-random-phrase"
+npm start
+```
+Open the Sprite's URL for port 8080, enter APP_KEY and press **Check now**.
+Set `CHECK_MINUTES=10` to check on a timer while the Sprite is awake.
+
+## Decisions
+- TypeScript, no web framework.
+- A JSON file instead of SQLite: one user, very little data.
+- Manual check first, because a sleeping Sprite cannot run a timer.
+- Use made-up documents in demos. Files are sent to Google's model for analysis.
