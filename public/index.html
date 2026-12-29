@@ -1,44 +1,88 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Paper Elf</title>
-<style>:root{color-scheme:light dark}body{font:16px system-ui;max-width:42rem;margin:auto;padding:1rem}.mismatch{border-left:6px solid #c33;padding-left:.6rem}.match{border-left:6px solid #393;padding-left:.6rem}.unconfirmed{border-left:6px solid #c90;padding-left:.6rem}article{border:1px solid #8886;border-radius:8px;padding:1rem;margin:1rem 0}blockquote{opacity:.7;margin:.3rem 0}pre{white-space:pre-wrap}</style>
-<h1>Paper Elf</h1><button id="check">Check now</button> <span id="msg"></span>
-<h2>Deadlines</h2><ul id="due"></ul><div id="docs"></div>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Mountains+of+Christmas:wght@700&display=swap">
+<style>
+:root{--red:#b3122e;--green:#0b6b3a;--gold:#ffd23f;--paper:#fff8f0;--ink:#1d1330}
+body{margin:0;background:var(--green);color:var(--ink);font:17px/1.5 "Comic Neue",system-ui,sans-serif}
+header{text-align:center;color:#fff;padding:1rem}
+h1{font:700 clamp(3rem,12vw,5rem)/1 "Mountains of Christmas",cursive;color:var(--gold);text-shadow:3px 3px var(--red);margin:.3rem}
+h3,h4{margin:.8rem 0 .2rem;overflow-wrap:anywhere}
+.knit{height:28px;background:linear-gradient(135deg,var(--red) 25%,transparent 25%) -14px 0/28px 28px,linear-gradient(225deg,var(--red) 25%,transparent 25%) -14px 0/28px 28px,linear-gradient(315deg,var(--red) 25%,transparent 25%) 0 0/28px 28px,linear-gradient(45deg,var(--red) 25%,transparent 25%) 0 0/28px 28px var(--gold)}
+.lights{display:flex;justify-content:space-around}.lights i{width:12px;height:18px;border-radius:50%;background:var(--gold);animation:blink 1.6s infinite alternate}
+.lights i:nth-child(3n){background:#ff4d6d}.lights i:nth-child(3n+1){background:#4dd2ff;animation-delay:.8s}
+@keyframes blink{50%{opacity:.25}}
+main{max-width:44rem;margin:auto;padding:0 1rem 3rem}
+article,#tree{background:var(--paper);border:6px dashed var(--red);border-radius:18px;padding:1rem;margin:1rem 0}
+button{font:700 1rem "Comic Neue",system-ui;background:var(--red);color:#fff;border:3px solid var(--gold);border-radius:99px;padding:.4rem 1rem;cursor:pointer}
+button:disabled{opacity:.5}button:focus-visible,textarea:focus-visible{outline:4px solid #4dd2ff}
+textarea{box-sizing:border-box;width:100%;font:inherit;margin:.5rem 0}
+blockquote{margin:.3rem 0;opacity:.75}pre{white-space:pre-wrap;font:inherit;background:#fff;padding:.7rem}
+.match,.mismatch,.unconfirmed{padding-left:.7rem;border-left:8px solid var(--green)}.mismatch{border-color:var(--red)}.unconfirmed{border-color:#d99a00}
+.meter{font-weight:700;font-size:1.2rem}#tree{text-align:center}
+.bauble{display:block;width:fit-content;margin:.3rem auto;padding:.2rem .9rem;border-radius:99px;background:var(--green);color:#fff}.soon{background:#8a5a00}.late{background:var(--red)}
+.snow{position:fixed;top:-2rem;color:#fff;pointer-events:none;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+.serious{background:#f4f4f4;font-family:system-ui}.serious header{color:var(--ink)}.serious h1{font-family:system-ui;color:var(--ink);text-shadow:none}
+.serious .knit,.serious .lights,.serious .snow,.serious .elf{display:none}.serious article,.serious #tree{border:1px solid #bbb;background:#fff}
+.serious button{background:#333;border-color:#333;font-family:system-ui}
+@media (prefers-reduced-motion:reduce){.snow{display:none}.lights i{animation:none}}
+</style>
+<div class="knit"></div><div class="lights" id="lights"></div>
+<header><h1>Paper Elf</h1><p>Show me a document before you pay, sign or send it.</p>
+<button id="mode">Serious mode</button> <button id="refresh">Refresh files</button><p id="msg" role="status"></p></header>
+<main><section id="tree" hidden></section><div id="files"></div></main><div class="knit"></div>
 <script>
-const $=id=>document.getElementById(id);
+const $=id=>document.getElementById(id),drafts={};
 let key=prompt("Access key")||"";
 // textContent only: document text is never treated as HTML.
-const el=(tag,text,parent)=>{const n=document.createElement(tag);n.textContent=text;parent.append(n);return n};
-function render({docs,running,error}){
-  $("msg").textContent=error||(running?"The elf is investigating…":"");$("check").disabled=running;
-  if(running)setTimeout(()=>call("/api/docs"),2000);
-  $("docs").replaceChildren();$("due").replaceChildren();
-  docs.flatMap(d=>(d.result?.actions||[]).filter(a=>a.due).map(a=>({...a,name:d.name})))
-    .sort((a,b)=>a.due.localeCompare(b.due)).forEach(a=>el("li",`${a.due}: ${a.task} (${a.name})`,$("due")));
-  for(const d of docs){
-    const c=el("article","",$("docs")),r=d.result;el("h3",d.name,c);
-    if(d.status==="working")el("p","🔎 "+d.stage+"…",c);
-    if(d.status==="failed")el("p","Failed: "+d.error+" (Check now retries it)",c);
-    if(!r)continue;
-    for(const s of d.seenBefore||[])el("p","🧠 I’ve seen this before: "+s,c).className="mismatch";
-    const rep=d.report;
-    if(rep){el("h4","Checklist",c);el("p","Standard: "+rep.standard,c);
-      for(const k of rep.checks){const n=el("p",`${({pass:"✅ PASS",fail:"❌ FAIL",unsure:"❔ CAN’T TELL"})[k.result]}: ${k.item}. ${k.note}`,c);
-        n.className=({pass:"match",fail:"mismatch",unsure:"unconfirmed"})[k.result];if(k.quote)el("blockquote",k.quote,c)}}
-    const box=el("textarea","",c);box.rows=3;box.style.width="100%";box.placeholder="Check it against this (job advert, rules, checklist)";
-    el("button","Check against this",c).onclick=()=>call("/api/recheck?id="+encodeURIComponent(d.fileId),"POST",{criteria:box.value});
-    const v=d.investigation;
-    if(v){el("h4","Evidence board",c);
-      for(const k of v.clues){const n=el("p",`${({match:"✅ CHECKS OUT",mismatch:"🚩 RED FLAG",unconfirmed:"❔ UNCONFIRMED"})[k.status]}: ${k.finding} `,c);n.className=k.status;
-        if(k.source){const a=el("a","source",n);a.href=k.source;a.target="_blank";a.rel="noreferrer"}}
-      el("p","Matching a clue doesn’t prove the letter is genuine.",c)}
-    el("button","🔊 Hear the verdict",c).onclick=()=>hear(d.fileId);
-    if(d.status==="unreadable")el("p","I couldn’t read this clearly. Upload a sharper copy.",c);
-    el("p",[r.sender,r.type,r.amount].filter(Boolean).join(" · "),c);el("p",r.summary,c);
-    for(const a of r.actions){el("p",`To do: ${a.task} (${a.due||"no clear date"})`,c);el("blockquote",a.quote,c)}
-    el("h4",r.warnings.length?`${r.warnings.length} warning sign(s)`:"No warning signs spotted (this doesn’t prove it’s genuine)",c);
-    for(const w of r.warnings){el("p",w.reason,c);el("blockquote",w.quote,c);el("p","Verify: "+w.verify,c)}
-    if(r.draftReply){el("h4","Draft reply",c);el("p","Send only to a contact you found yourself, never one printed in a suspicious letter.",c);el("pre",r.draftReply,c)}
+const el=(tag,text,parent,cls)=>{const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;parent.append(n);return n};
+for(let i=0;i<14;i++)el("i","",$("lights"));
+for(let i=0;i<25;i++){const s=el("span","❄",document.body,"snow");s.style.left=Math.random()*98+"vw";s.style.animationDuration=7+Math.random()*9+"s";s.style.animationDelay=-Math.random()*12+"s"}
+
+function tree(files){
+  const due=files.flatMap(f=>(f.doc?.result?.actions||[]).filter(a=>a.due).map(a=>({...a,name:f.name}))).sort((a,b)=>a.due.localeCompare(b.due));
+  const t=$("tree");t.replaceChildren();t.hidden=!due.length;
+  el("h3","Deadline tree",t);el("div","⭐",t,"elf");
+  for(const a of due){const days=Math.ceil((new Date(a.due+"T23:59:59")-Date.now())/864e5);
+    el("span",`${a.due}: ${a.task} (${a.name})${days<0?" — date passed":""}`,t,"bauble"+(days<0?" late":days<=7?" soon":""))}
+}
+
+function results(d,c){
+  const r=d.result;
+  if(d.status==="unreadable")el("p","I couldn’t read this. Upload a sharper copy.",c);
+  const bad=r.warnings.length,failed=d.report?.checks.filter(k=>k.result==="fail").length||0;
+  el("p",bad?`😈 Naughty list: ${bad} warning sign(s)`:failed?`🧝 Needs work: ${failed} check(s) failed`:"🎁 No warning signs spotted. That doesn’t prove it’s safe.",c,"meter");
+  el("p",[r.sender,r.type,r.amount].filter(Boolean).join(", "),c);el("p",r.summary,c);
+  for(const s of d.seenBefore||[])el("p","🧠 I’ve seen this before: "+s,c,"mismatch");
+  for(const a of r.actions){el("p",`To do: ${a.task} (${a.due||"no clear date"})`,c);el("blockquote",a.quote,c)}
+  if(bad)el("h4","Warning signs",c);
+  for(const w of r.warnings){el("p",w.reason,c,"mismatch");el("blockquote",w.quote,c);el("p","Verify: "+w.verify,c)}
+  if(d.investigation){el("h4","Evidence board",c);
+    const label={match:"✅ Checks out",mismatch:"🚩 Red flag",unconfirmed:"❔ Unconfirmed"};
+    for(const k of d.investigation.clues){const n=el("p",`${label[k.status]}: ${k.finding} `,c,k.status);
+      if(k.source?.startsWith("http")){const a=el("a","source",n);a.href=k.source;a.target="_blank";a.rel="noreferrer"}}
+    el("p","A matching detail doesn’t prove the document is genuine.",c)}
+  if(d.report){el("h4","Checklist",c);el("p","Standard: "+d.report.standard,c);
+    const mark={pass:["✅ Pass","match"],fail:["❌ Fail","mismatch"],unsure:["❔ Can’t tell","unconfirmed"]};
+    for(const k of d.report.checks){el("p",`${mark[k.result][0]}: ${k.item}. ${k.note}`,c,mark[k.result][1]);if(k.quote)el("blockquote",k.quote,c)}}
+  if(r.draftReply){el("h4","Draft reply",c);el("p","Send only to a contact you found yourself, never one printed in a suspicious document.",c);el("pre",r.draftReply,c)}
+  el("button","🔊 Hear the verdict",c).onclick=()=>hear(d.fileId);
+}
+
+function render({files,busy,error}){
+  tree(files);$("files").replaceChildren();
+  $("msg").textContent=busy?"The elf is investigating…":files.length?"":"Your Box folder is empty. Upload a document, then refresh.";
+  for(const f of files){
+    const c=el("article","",$("files")),d=f.doc;el("h3",f.name,c);
+    if(!f.supported){el("p","I can read PDF, PNG, JPG and WEBP only.",c);continue}
+    if(f.id===busy){el("p","🔎 "+(d?.stage||"Starting")+"…",c);continue}
+    const box=el("textarea",drafts[f.id]||"",c);box.rows=2;box.placeholder="Optional: check it against a job advert, rules or a checklist";box.oninput=()=>drafts[f.id]=box.value;
+    const b=el("button",d?"Examine again":"Examine",c);b.disabled=!!busy;
+    b.onclick=()=>{b.disabled=true;call("/api/examine?id="+encodeURIComponent(f.id),"POST",{criteria:box.value})};
+    if(d?.status==="failed")el("p","Failed: "+d.error,c,"mismatch");
+    if(d?.result)results(d,c);
   }
+  if(busy)setTimeout(()=>call("/api/docs"),2500);
 }
 async function request(path,method,body){
   const res=await fetch(path,{method,headers:{"x-app-key":key},body:body&&JSON.stringify(body)});
@@ -47,12 +91,13 @@ async function request(path,method,body){
 }
 async function call(path,method="GET",body){
   try{render(await (await request(path,method,body)).json())}
-  catch(e){$("msg").textContent=e.message;$("check").disabled=false}
+  catch(e){$("msg").textContent=e.message;document.querySelectorAll("article button").forEach(b=>b.disabled=false)}
 }
 async function hear(id){
-  try{const res=await request("/api/speak?id="+encodeURIComponent(id),"POST");
-    await new Audio(URL.createObjectURL(await res.blob())).play()}
+  try{const res=await request("/api/speak?id="+encodeURIComponent(id),"POST");await new Audio(URL.createObjectURL(await res.blob())).play()}
   catch(e){$("msg").textContent=e.message}
 }
-$("check").onclick=()=>call("/api/check","POST");call("/api/docs");
+$("refresh").onclick=()=>call("/api/docs");
+$("mode").onclick=()=>$("mode").textContent=document.body.classList.toggle("serious")?"Festive mode":"Serious mode";
+call("/api/docs");
 </script></html>
