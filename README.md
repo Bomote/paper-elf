@@ -23,3 +23,11 @@ Set `CHECK_MINUTES=10` to check on a timer while the Sprite is awake.
 - A JSON file instead of SQLite: one user, very little data.
 - Manual check first, because a sleeping Sprite cannot run a timer.
 - Use made-up documents in demos. Files are sent to Google's model for analysis.
+
+## Investigator
+Also needs `TAVILY_GATEWAY` (web search) and `DEEPGRAM_GATEWAY` (voice).
+
+- The hook is now "investigate before you pay", not just summarise.
+- Only the sender, document type, contacts and a short summary go into the evidence step; searches use sender, type and contacts.
+- A clue without a real search result behind it is marked "unconfirmed".
+- Scam memory compares contacts with earlier letters that had warnings.
