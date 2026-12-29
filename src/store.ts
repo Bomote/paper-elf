@@ -1,7 +1,9 @@
 import { readFileSync, writeFileSync, renameSync } from "node:fs";
 import type { Analysis } from "./analyze.ts";
+import type { Report } from "./checks.ts";
+import type { Investigation } from "./investigate.ts";
 
-export type Doc = { fileId: string; name: string; status: "processed" | "unreadable" | "failed"; error?: string; result?: Analysis };
+export type Doc = { fileId: string; name: string; status: "working" | "processed" | "unreadable" | "failed"; stage?: string; investigation?: Investigation; seenBefore?: string[]; report?: Report; error?: string; result?: Analysis };
 
 const PATH = process.env.DATA_FILE ?? "data.json";
 

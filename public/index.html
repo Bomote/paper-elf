@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Paper Elf</title>
-<style>:root{color-scheme:light dark}body{font:16px system-ui;max-width:42rem;margin:auto;padding:1rem}article{border:1px solid #8886;border-radius:8px;padding:1rem;margin:1rem 0}blockquote{opacity:.7;margin:.3rem 0}pre{white-space:pre-wrap}</style>
+<style>:root{color-scheme:light dark}body{font:16px system-ui;max-width:42rem;margin:auto;padding:1rem}.mismatch{border-left:6px solid #c33;padding-left:.6rem}.match{border-left:6px solid #393;padding-left:.6rem}.unconfirmed{border-left:6px solid #c90;padding-left:.6rem}article{border:1px solid #8886;border-radius:8px;padding:1rem;margin:1rem 0}blockquote{opacity:.7;margin:.3rem 0}pre{white-space:pre-wrap}</style>
 <h1>Paper Elf</h1><button id="check">Check now</button> <span id="msg"></span>
 <h2>Deadlines</h2><ul id="due"></ul><div id="docs"></div>
 <script>
@@ -8,27 +8,51 @@ const $=id=>document.getElementById(id);
 let key=prompt("Access key")||"";
 // textContent only: document text is never treated as HTML.
 const el=(tag,text,parent)=>{const n=document.createElement(tag);n.textContent=text;parent.append(n);return n};
-function render(docs){
+function render({docs,running,error}){
+  $("msg").textContent=error||(running?"The elf is investigating…":"");$("check").disabled=running;
+  if(running)setTimeout(()=>call("/api/docs"),2000);
   $("docs").replaceChildren();$("due").replaceChildren();
   docs.flatMap(d=>(d.result?.actions||[]).filter(a=>a.due).map(a=>({...a,name:d.name})))
     .sort((a,b)=>a.due.localeCompare(b.due)).forEach(a=>el("li",`${a.due}: ${a.task} (${a.name})`,$("due")));
   for(const d of docs){
     const c=el("article","",$("docs")),r=d.result;el("h3",d.name,c);
-    if(d.status==="failed"){el("p","Failed: "+d.error+" (Check now retries it)",c);continue}
+    if(d.status==="working")el("p","🔎 "+d.stage+"…",c);
+    if(d.status==="failed")el("p","Failed: "+d.error+" (Check now retries it)",c);
+    if(!r)continue;
+    for(const s of d.seenBefore||[])el("p","🧠 I’ve seen this before: "+s,c).className="mismatch";
+    const rep=d.report;
+    if(rep){el("h4","Checklist",c);el("p","Standard: "+rep.standard,c);
+      for(const k of rep.checks){const n=el("p",`${({pass:"✅ PASS",fail:"❌ FAIL",unsure:"❔ CAN’T TELL"})[k.result]}: ${k.item}. ${k.note}`,c);
+        n.className=({pass:"match",fail:"mismatch",unsure:"unconfirmed"})[k.result];if(k.quote)el("blockquote",k.quote,c)}}
+    const box=el("textarea","",c);box.rows=3;box.style.width="100%";box.placeholder="Check it against this (job advert, rules, checklist)";
+    el("button","Check against this",c).onclick=()=>call("/api/recheck?id="+encodeURIComponent(d.fileId),"POST",{criteria:box.value});
+    const v=d.investigation;
+    if(v){el("h4","Evidence board",c);
+      for(const k of v.clues){const n=el("p",`${({match:"✅ CHECKS OUT",mismatch:"🚩 RED FLAG",unconfirmed:"❔ UNCONFIRMED"})[k.status]}: ${k.finding} `,c);n.className=k.status;
+        if(k.source){const a=el("a","source",n);a.href=k.source;a.target="_blank";a.rel="noreferrer"}}
+      el("p","Matching a clue doesn’t prove the letter is genuine.",c)}
+    el("button","🔊 Hear the verdict",c).onclick=()=>hear(d.fileId);
     if(d.status==="unreadable")el("p","I couldn’t read this clearly. Upload a sharper copy.",c);
     el("p",[r.sender,r.type,r.amount].filter(Boolean).join(" · "),c);el("p",r.summary,c);
     for(const a of r.actions){el("p",`To do: ${a.task} (${a.due||"no clear date"})`,c);el("blockquote",a.quote,c)}
     el("h4",r.warnings.length?`${r.warnings.length} warning sign(s)`:"No warning signs spotted (this doesn’t prove it’s genuine)",c);
     for(const w of r.warnings){el("p",w.reason,c);el("blockquote",w.quote,c);el("p","Verify: "+w.verify,c)}
-    if(r.draftReply){el("h4","Draft reply",c);el("pre",r.draftReply,c)}
+    if(r.draftReply){el("h4","Draft reply",c);el("p","Send only to a contact you found yourself, never one printed in a suspicious letter.",c);el("pre",r.draftReply,c)}
   }
 }
-async function call(path,method="GET"){
-  $("msg").textContent="Working…";$("check").disabled=true;
-  try{const res=await fetch(path,{method,headers:{"x-app-key":key}}),body=await res.json();
-    if(!res.ok)throw new Error(body.error);render(body);$("msg").textContent=""}
+async function request(path,method,body){
+  const res=await fetch(path,{method,headers:{"x-app-key":key},body:body&&JSON.stringify(body)});
+  if(!res.ok)throw new Error((await res.json()).error);
+  return res;
+}
+async function call(path,method="GET",body){
+  try{render(await (await request(path,method,body)).json())}
+  catch(e){$("msg").textContent=e.message;$("check").disabled=false}
+}
+async function hear(id){
+  try{const res=await request("/api/speak?id="+encodeURIComponent(id),"POST");
+    await new Audio(URL.createObjectURL(await res.blob())).play()}
   catch(e){$("msg").textContent=e.message}
-  $("check").disabled=false;
 }
 $("check").onclick=()=>call("/api/check","POST");call("/api/docs");
 </script></html>
