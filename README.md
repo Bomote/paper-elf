@@ -15,13 +15,13 @@ export GEMINI_API_KEY="..."        # or GEMINI_GATEWAY="<gemini connector URL>"
 export APP_KEY="a-long-random-phrase"
 npm start
 ```
-Open the Sprite's URL for port 8080, enter APP_KEY and press **Check now**.
-Set `CHECK_MINUTES=10` to check on a timer while the Sprite is awake.
+Open the Sprite's URL for port 8080, enter APP_KEY and press **Examine** on a file.
+The page lists your Box files. Nothing is analysed until you press Examine.
 
 ## Decisions
 - TypeScript, no web framework.
 - A JSON file instead of SQLite: one user, very little data.
-- Manual check first, because a sleeping Sprite cannot run a timer.
+- You choose which file is examined, so nothing is sent without asking.
 - Use made-up documents in demos. Files are sent to Google's model for analysis.
 
 ## Investigator
@@ -36,3 +36,7 @@ Also needs `TAVILY_GATEWAY` (web search) and `DEEPGRAM_GATEWAY` (voice).
 - The elf detects the type, then runs a default checklist or one you paste in.
 - A "pass" needs a quoted line, otherwise it shows "Can't tell".
 - Web investigation runs only for money documents or ones with warning signs.
+
+## The story
+The elf reads your "wish list" and routes it: Nice List, Santa's workshop (improved draft),
+or Krampus (on-screen shred and safety steps). Rules in `src/route.ts` decide, and Box files are never changed.
