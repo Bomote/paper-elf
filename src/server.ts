@@ -10,6 +10,26 @@ import { investigate, seenBefore, verdict, speak } from "./investigate.ts";
 const { BOX_FOLDER_ID, APP_KEY, PORT = "8080" } = process.env;
 if (!BOX_FOLDER_ID || !APP_KEY) throw new Error("Set BOX_FOLDER_ID and APP_KEY");
 
+const sample: Doc = {
+  fileId: "sample", name: "Sample - North Pole Prize Notice.txt", status: "processed",
+  result: {
+    readable: true, scam: true, category: "money", sender: "North Pole Prize Office",
+    type: "Prize notice", amount: "$50", contacts: [], draftReply: null,
+    summary: "A fictional prize office wants a gift card code before it releases your prize.",
+    actions: [{ task: "Verify the prize independently before sharing anything", due: "2027-01-01",
+      quote: "Claim by January 1, 2027." }],
+    warnings: [{ reason: "A gift card code gives the recipient access to the money.",
+      quote: "Send a $50 gift card code to unlock your prize.",
+      verify: "Look up the organiser independently and ask whether the contest exists." }],
+  },
+  report: { standard: "Payment method and deadline", checks: [
+    { item: "Payment method", result: "fail", note: "Do not share the code.", quote: "Send a $50 gift card code to unlock your prize." },
+    { item: "Deadline", result: "pass", note: "The letter gives a date.", quote: "Claim by January 1, 2027." },
+  ] },
+  investigation: { clues: [{ status: "unconfirmed", source: null, finding: "The sample uses a fictional sender. No live lookup was performed." }] },
+};
+sample.route = route(sample.result!, sample.report, sample.investigation);
+
 const mimeOf = (name: string) => MIME[name.split(".").pop()!.toLowerCase()];
 let files: BoxFile[] = [];
 let busy: string | null = null; // ID of the file being examined
@@ -29,12 +49,14 @@ async function examine(f: BoxFile, criteria: string) {
       stage("Running checks");
       doc.report = await runChecks(file, mime, doc.result, criteria);
       if (doc.result.category === "money" || doc.result.warnings.length)
-        doc.investigation = await investigate(doc.result, stage);
+        doc.investigation = await investigate(doc.result, stage).catch(() => ({
+          clues: [{ status: "unconfirmed" as const, source: null, finding: "Web verification unavailable. Check the sender independently." }],
+        }));
     }
     doc.route = route(doc.result, doc.report, doc.investigation);
     if (doc.route === "workshop") {
       stage("Santa is wrapping your present");
-      doc.gift = await wrapGift(file, mime, doc.result, doc.report!);
+      doc.gift = await wrapGift(file, mime, doc.result, doc.report!).catch(() => undefined);
     }
     doc.status = doc.result.readable ? "processed" : "unreadable";
   } catch (e) {
@@ -50,6 +72,10 @@ createServer(async (req, res) => {
     const url = new URL(req.url!, "http://x");
     const id = url.searchParams.get("id") ?? "";
     if (req.method === "GET" && url.pathname === "/") return send(200, readFileSync("public/index.html", "utf8"), "text/html; charset=utf-8");
+    if (req.method === "GET" && url.pathname === "/api/sample") return send(200, JSON.stringify(sample));
+    if (req.method === "GET" && ["/swash.woff2", "/nunito.woff2"].includes(url.pathname))
+      return res.writeHead(200, { "content-type": "font/woff2" }).end(readFileSync("public" + url.pathname));
+    res.setHeader("Cache-Control", "no-store");
     if (req.headers["x-app-key"] !== APP_KEY) return send(401, '{"error":"Wrong access key. Reload and try again."}');
     if (req.method === "POST" && url.pathname === "/api/speak") {
       const doc = load()[id];
@@ -66,6 +92,7 @@ createServer(async (req, res) => {
         chunks.push(chunk);
       }
       // The timestamp stops Box rejecting a repeated name.
+      if (!size) return send(400, '{"error":"Choose a nonempty file"}');
       const newId = await upload(BOX_FOLDER_ID!, `${Date.now()}-${name}`, Buffer.concat(chunks));
       files = await listFiles(BOX_FOLDER_ID!);
       return send(200, JSON.stringify({ id: newId }));
@@ -79,12 +106,12 @@ createServer(async (req, res) => {
       if (busy) return send(409, '{"error":"The elf is busy with another file"}');
       busy = id;
       void examine(file, criteria).catch(console.error).finally(() => { busy = null; });
-    } else if (url.pathname !== "/api/docs") return send(404, '{"error":"Not found"}');
+    } else if (req.method !== "GET" || url.pathname !== "/api/docs") return send(404, '{"error":"Not found"}');
     else if (!busy) files = await listFiles(BOX_FOLDER_ID!);
     const seen = load();
     send(200, JSON.stringify({ busy, files: files.map((f) => ({ id: f.id, name: f.name, supported: !!mimeOf(f.name), doc: seen[f.id] })) }));
   } catch (e) {
     console.error(e);
-    send(500, JSON.stringify({ error: (e as Error).message }));
+    send(500, JSON.stringify({ error: "Request failed. Check your Box connection and try again." }));
   }
 }).listen(Number(PORT), () => console.log(`Paper Elf on :${PORT}`));

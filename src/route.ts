@@ -7,11 +7,12 @@ export type Gift = { changes: string[]; improved: string };
 
 // Plain rules decide the route, so the same findings always give the same answer.
 export function route(a: Analysis, report?: Report, inv?: Investigation): Route {
-  if (!a.readable || !report) return "unsure";
+  if (!a.readable) return "unsure";
   const redFlags = inv?.clues.filter((c) => c.status === "mismatch").length ?? 0;
   if (a.scam || (redFlags > 0 && a.warnings.length > 0)) return "naughty";
+  if (!report) return "unsure";
   if (a.warnings.length || report.checks.some((c) => c.result === "fail")) return "workshop";
-  if (redFlags || !report.checks.some((c) => c.result === "pass")) return "unsure";
+  if (redFlags || inv?.clues.some(c => c.status === "unconfirmed") || !report.checks.some((c) => c.result === "pass")) return "unsure";
   return "nice";
 }
 

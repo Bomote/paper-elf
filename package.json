@@ -1,4 +1,1 @@
-{"name":"paper-elf","version":"0.1.0","private":true,"type":"module",
-"scripts":{"start":"tsx --env-file-if-exists=.env src/server.ts","test":"tsx --test test/*.test.ts","typecheck":"tsc --noEmit"},
-"dependencies":{"tsx":"4.19.2"},
-"devDependencies":{"typescript":"5.7.2","@types/node":"22.10.2"}}
+{"name":"paper-elf","version":"0.1.0","private":true,"type":"module","scripts":{"start":"tsx --env-file-if-exists=.env src/server.ts","test":"tsx --test test/*.test.ts","typecheck":"tsc --noEmit"},"dependencies":{"tsx":"4.23.18"},"devDependencies":{"@types/node":"22.10.2","typescript":"5.7.2"}}

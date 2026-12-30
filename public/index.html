@@ -1,90 +1,401 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Paper Elf</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Nunito:wght@400;700&display=swap">
 <style>
-:root{--red:#b3122e;--green:#0b6b3a;--gold:#ffd23f;--paper:#fff8f0;--ink:#1d1330}
-body{margin:0;background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='144'%3E%3Cg fill='none' stroke='%23fff8f0' stroke-width='4' stroke-opacity='.35'%3E%3Cpath d='M0 16 12 4 24 16 36 4 48 16 60 4 72 16 84 4 96 16'/%3E%3Cpath d='M24 36v32M8 52h32M13 41l22 22M35 41 13 63'/%3E%3Cpath d='M72 34 58 56h28ZM72 48 54 74h36ZM72 74v8'/%3E%3Cpath d='M0 96l12 12 12-12 12 12 12-12 12 12 12-12 12 12 12-12'/%3E%3Cpath d='M0 128h12m12 0h12m12 0h12m12 0h12m12 0h12' stroke='%23ffd23f' stroke-width='8'/%3E%3C/g%3E%3C/svg%3E");color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif}
-header{text-align:center;color:#fff;padding:1rem}
-h1{font:700 clamp(3rem,12vw,5rem)/1 "Berkshire Swash",cursive;color:var(--gold);text-shadow:3px 3px var(--red);margin:.3rem}
-h3,h4{margin:.8rem 0 .2rem;overflow-wrap:anywhere}
-.knit{height:28px;background:linear-gradient(135deg,var(--red) 25%,transparent 25%) -14px 0/28px 28px,linear-gradient(225deg,var(--red) 25%,transparent 25%) -14px 0/28px 28px,linear-gradient(315deg,var(--red) 25%,transparent 25%) 0 0/28px 28px,linear-gradient(45deg,var(--red) 25%,transparent 25%) 0 0/28px 28px var(--gold)}
-.lights{display:flex;justify-content:space-around}.lights i{width:12px;height:18px;border-radius:50%;background:var(--gold);animation:blink 1.6s infinite alternate}
-.lights i:nth-child(3n){background:#ff4d6d}.lights i:nth-child(3n+1){background:#4dd2ff;animation-delay:.8s}
-@keyframes blink{50%{opacity:.25}}
-main{max-width:44rem;margin:auto;padding:0 1rem 3rem}
-article,#tree{background:var(--paper);border:6px dashed var(--red);border-radius:18px;padding:1rem;margin:1rem 0}
-button{font:700 1rem Nunito,system-ui;background:var(--red);color:#fff;border:3px solid var(--gold);border-radius:99px;padding:.4rem 1rem;cursor:pointer}
-button:disabled{opacity:.5}button:focus-visible,textarea:focus-visible{outline:4px solid #4dd2ff}
-textarea{box-sizing:border-box;width:100%;font:inherit;margin:.5rem 0}
-blockquote{margin:.3rem 0;opacity:.75}pre{white-space:pre-wrap;font:inherit;background:#fff;padding:.7rem}
-.match,.mismatch,.unconfirmed{padding-left:.7rem;border-left:8px solid var(--green)}.mismatch{border-color:var(--red)}.unconfirmed{border-color:#d99a00}
-.meter{font-weight:700;font-size:1.2rem}#tree{text-align:center}
-.bauble{display:block;width:fit-content;margin:.3rem auto;padding:.2rem .9rem;border-radius:99px;background:var(--green);color:#fff}.soon{background:#8a5a00}.late{background:var(--red)}
-.snow{position:fixed;top:-2rem;color:#fff;pointer-events:none;animation:fall linear infinite}
-@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
-.scene{display:flex;gap:.8rem;align-items:center;border-radius:12px;padding:.6rem;background:#e8f5ea}.scene.naughty{background:#2b0d18;color:#fff}.scene svg{width:84px;flex:none}
+@font-face{font-family:"Berkshire Swash";font-style:normal;font-weight:400;font-display:swap;src:url(/swash.woff2) format("woff2");}
+@font-face{font-family:"Nunito";font-style:normal;font-weight:400 900;font-display:swap;src:url(/nunito.woff2) format("woff2");}
+
+*{box-sizing:border-box}
+:root{--ink:#241715;--red:#c8252f;--cream:#f7f1e1;--gold:#ffc94a;--green:#2f6b45;--display:"Berkshire Swash",Georgia,serif}
+body{margin:0;color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;background:var(--cream);overflow-wrap:anywhere}
+nav,header,main{max-width:1160px;margin:auto;padding:0 clamp(16px,4vw,48px)}
+nav,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav{padding-block:12px}
+nav strong{margin-right:auto;font:1.6rem var(--display);color:var(--red)}
+button,summary{cursor:pointer;font:800 1rem Nunito,system-ui}
+button{padding:9px 17px;min-height:44px;background:var(--cream);color:var(--ink);border:2px solid var(--ink);border-radius:12px;box-shadow:3px 3px var(--ink)}
+button:hover{background:var(--gold)}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px var(--ink)}
+button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:4px solid #2688be;outline-offset:4px}
+.banner{background:radial-gradient(circle at 25% 20%,#d9363b,var(--red) 50%,#8f1620);color:var(--cream)}
+.knit{height:16px;background:repeating-linear-gradient(135deg,var(--gold) 0 14px,#8f1620 14px 28px);border-block:2px solid var(--ink)}
+header{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6%;padding-block:38px}
+h1,h2,h3{font:400 1.6rem/1.15 var(--display);margin:0 0 12px}
+h1{font-size:clamp(3.6rem,8vw,7.4rem);text-shadow:0 5px #650e16,0 9px #35080e;letter-spacing:-.02em}
+header p{max-width:32rem;font-size:1.13rem;font-weight:600}
+header strong{color:var(--gold)}
+.hero{position:relative;max-width:440px;justify-self:center;width:100%;transform:rotate(2deg)}
+.hero svg{display:block;width:100%;border:4px solid var(--ink);border-radius:24px;box-shadow:8px 8px var(--ink)}
+.seal{position:absolute;right:-8px;top:-15px;background:var(--gold);color:var(--ink);font:1.1rem var(--display);border:3px solid var(--ink);border-radius:50%;width:92px;height:92px;display:grid;place-items:center;transform:rotate(12deg);box-shadow:3px 3px var(--ink)}
+main{padding-block:28px 60px;max-width:900px}
+article,#tree,dialog{background:#fffdf8;border:3px solid var(--ink);box-shadow:6px 6px var(--ink);border-radius:20px;padding:clamp(16px,3vw,28px);margin-bottom:24px}
+#drop{border-top:12px solid var(--green)}
+#drop.drag{background:#ffefbd}
+textarea,input{font:inherit;width:100%;padding:10px;border:2px solid var(--ink);border-radius:10px;margin:8px 0 14px}
+textarea{resize:vertical}
+#up,article button:first-of-type{background:var(--red);color:white}
+#up:hover,article button:first-of-type:hover{background:#8f1620}
+small{font-size:.9rem}
+#msg{font-weight:800;scroll-margin:16px}
+dialog{max-width:min(92vw,430px);margin:auto}
+dialog::backdrop{background:#24171599}
+blockquote{margin:.4rem 0 1rem;padding-left:1rem;border-left:3px solid #af9672;color:#64442f;font-style:italic}
+pre{white-space:pre-wrap;font:inherit;background:var(--cream);padding:1rem}
+.match,.mismatch,.unconfirmed{padding:12px;border-radius:8px;border-left:6px solid var(--green);background:#e8f5ea}
+.mismatch{background:#fbeaea;border-color:var(--red)}
+.unconfirmed{background:#fdf3d8;border-color:#b57900}
+.scene{display:flex;align-items:center;gap:16px;background:var(--green);color:white;border:3px solid var(--ink);padding:16px;border-radius:16px;margin-top:20px}
+.scene svg{width:24%;max-width:130px;flex:none;background:var(--cream);border-radius:50%}
+.scene p{margin:0}
+.scene.naughty{background:#3a2233}.scene.unsure{background:#24365e}.scene.workshop{background:#8f1620}
+details{margin-block:18px}summary{padding:12px;background:var(--gold);border-radius:10px}
+.meter,h4{font-weight:900;font-size:1.15rem}
+.bauble{display:block;padding:8px 14px;background:var(--green);color:white;border-radius:10px}
+.soon{background:#825100}.late{background:#a31824}
 .new svg{animation:arrive .9s ease-out}@keyframes arrive{from{transform:translateX(-160px) rotate(-20deg);opacity:0}}
 .shred{display:flex;height:70px;overflow:hidden;justify-content:center}.shred i{width:22px;margin:0 1px;background:repeating-linear-gradient(#fff 0 8px,#999 8px 10px);border:1px solid #999}
 .new .shred i{animation:drop 1.8s .6s both}.new .shred i:nth-child(odd){animation-delay:1s}@keyframes drop{from{transform:translateY(0)}60%{transform:translateY(12px)}to{transform:translateY(0) rotate(3deg)}}
-.shred i:nth-child(odd){transform:translateY(9px)}.serious .scene svg,.serious .shred{display:none}.serious .scene{background:#eee;color:#111}
-.serious{background:#f4f4f4;font-family:system-ui}.serious header{color:var(--ink)}.serious h1{font-family:system-ui;color:var(--ink);text-shadow:none}
-.serious .knit,.serious .lights,.serious .snow,.serious .elf{display:none}.serious article,.serious #tree{border:1px solid #bbb;background:#fff}
-.serious button{background:#333;border-color:#333;font-family:system-ui}
-@media (prefers-reduced-motion:reduce){.new svg,.new .shred i{animation:none!important}.snow{display:none}.lights i{animation:none}}
-header{background:#c8252f;border-radius:0 0 50% 50%/0 0 32px 32px;padding:0 0 1.2rem}
-.hero svg{display:block;width:100%;max-width:44rem;margin:auto}
-h1{color:#f7f1e1;text-shadow:0 4px 0 #8f1620;font-weight:400}header p{padding:0 1rem}
-article,#tree{background:#f7f1e1;border:0;border-top:14px solid #c8252f;border-radius:22px;box-shadow:0 8px 0 #2a171655}
-button{background:#c8252f;border-color:#f7f1e1;box-shadow:0 3px 0 #8f1620}
-.scene{background:#2f6b45;color:#fff}.scene.naughty{background:#4a1c22}.scene.unsure{background:#24365e}.scene svg{width:110px;background:#f7f1e1;border-radius:50%;padding:6px}
-.serious header{background:none}.serious .hero{display:none}.serious h1{color:#1d1330}.serious button{box-shadow:none}.serious .scene{background:#eee;color:#111}
-/* mood board pass */
-body{background-color:#1e4a30;color:#241715;line-height:1.6}
-header{border-bottom:3px solid #241715}
-h1{font-size:clamp(3.4rem,14vw,7rem);transform:rotate(-2deg)}
-h3{font-family:"Berkshire Swash",Georgia,serif;font-weight:400;font-size:1.45rem}
-article,#tree{background:#fffaf0;border:3px solid #241715;border-top:14px solid #c8252f;box-shadow:7px 7px 0 #241715}
-#drop{text-align:center;border-style:dashed;border-top-style:solid}
-button{font-weight:800;border:3px solid #241715;box-shadow:3px 3px 0 #241715;min-height:44px}
-button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #241715}
-textarea,input{border:2px solid #241715;border-radius:14px;padding:.6rem;background:#fff}
-.match,.mismatch,.unconfirmed{background:#eef5ee;border-radius:10px;padding:.5rem .7rem}
-.mismatch{background:#fbeaea;border-left-style:double;border-left-width:12px}
-.unconfirmed{background:#fdf3d8;border-left-style:dashed}
-.scene{border:3px solid #241715}.scene.nice{background:#2f6b45}
-.scene.workshop{background:repeating-linear-gradient(45deg,#8f1620 0 14px,#861520 14px 28px)}
-.scene.naughty{background:#3a2233;border-style:double;border-width:8px}
-.scene.unsure{background:#24365e;border-style:dashed}
-.scene h3{font-size:1.8rem;margin:0}
-.serious{background:#f7f1e1}.serious article,.serious #tree{border:2px solid #24365e;box-shadow:none}
-.serious h3,.serious h1{font-family:Nunito,system-ui,sans-serif;font-weight:800;transform:none}
-.serious button{background:#24365e;border-color:#24365e}
-.serious .scene{background:#fff;color:#241715;border-color:#24365e}
+.shred i:nth-child(odd){transform:translateY(9px)}
+.serious .elf,.serious .knit,.serious .shred,.serious .scene svg,.serious .seal{display:none}
+.serious,.serious .banner,.serious .scene{background:#f4f6fa;color:#172443}
+.serious header{display:block;padding-block:16px}
+.serious h1,.serious h3,.serious nav strong,.serious header strong{font:800 1.5rem system-ui;color:#172443;text-shadow:none}
+.serious article,.serious #tree,.serious button,.serious .scene{box-shadow:none;border:1px solid #a6afbb;border-radius:6px}
+.serious button,.serious #up,.serious article button:first-of-type{background:#24365e;color:white}
+@media(max-width:740px){header{grid-template-columns:1fr;padding-block:24px;gap:18px}.hero{max-width:230px}.seal{display:none}nav strong{width:100%}.scene{padding:10px;gap:10px}.scene h3{font-size:1.3rem}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
-<div class="knit"></div><div class="lights" id="lights"></div>
-<header><div class="elf hero"><svg viewBox="0 0 600 220" aria-hidden="true"><rect width="600" height="220" fill="#5a2f2b"/><rect y="176" width="600" height="44" fill="#8a5038"/><rect x="26" y="62" width="88" height="78" fill="#24365e" stroke="#2a1716" stroke-width="7"/><path d="M70 62v78M26 101h88" stroke="#2a1716" stroke-width="4"/><g fill="#fff"><circle cx="44" cy="78" r="2"/><circle cx="92" cy="88" r="3"/><circle cx="56" cy="120" r="2"/><circle cx="100" cy="126" r="2"/></g><path d="M536 70 580 176h-88Z" fill="#2f6b45"/><circle cx="536" cy="70" r="7" fill="#ffc94a"/><g fill="#c8252f"><circle cx="525" cy="125" r="6"/><circle cx="553" cy="155" r="6"/></g><path d="M0 26q300 34 600 0" fill="none" stroke="#2f6b45" stroke-width="14"/><circle cx="12" cy="38" r="5" fill="#ffc94a"/><circle cx="46" cy="30" r="5" fill="#c8252f"/><circle cx="80" cy="38" r="5" fill="#f7f1e1"/><circle cx="114" cy="30" r="5" fill="#ffc94a"/><circle cx="148" cy="38" r="5" fill="#c8252f"/><circle cx="182" cy="30" r="5" fill="#f7f1e1"/><circle cx="216" cy="38" r="5" fill="#ffc94a"/><circle cx="250" cy="30" r="5" fill="#c8252f"/><circle cx="284" cy="38" r="5" fill="#f7f1e1"/><circle cx="318" cy="30" r="5" fill="#ffc94a"/><circle cx="352" cy="38" r="5" fill="#c8252f"/><circle cx="386" cy="30" r="5" fill="#f7f1e1"/><circle cx="420" cy="38" r="5" fill="#ffc94a"/><circle cx="454" cy="30" r="5" fill="#c8252f"/><circle cx="488" cy="38" r="5" fill="#f7f1e1"/><circle cx="522" cy="30" r="5" fill="#ffc94a"/><circle cx="556" cy="38" r="5" fill="#c8252f"/><circle cx="590" cy="30" r="5" fill="#f7f1e1"/><path d="M150 48h18v28q0 14-16 14-12 0-10-10l8-6Z" fill="#c8252f"/><rect x="148" y="44" width="22" height="9" rx="4" fill="#f7f1e1"/><path d="M430 48h18v28q0 14-16 14-12 0-10-10l8-6Z" fill="#c8252f"/><rect x="428" y="44" width="22" height="9" rx="4" fill="#f7f1e1"/><path d="M210 0v34" stroke="#2a1716" stroke-width="3"/><circle cx="210" cy="54" r="34" fill="#ffc94a" opacity=".18"/><path d="M196 36h28l-5 34h-18Z" fill="#ffc94a" stroke="#2a1716" stroke-width="4"/><path d="M392 0v34" stroke="#2a1716" stroke-width="3"/><circle cx="392" cy="54" r="34" fill="#ffc94a" opacity=".18"/><path d="M378 36h28l-5 34h-18Z" fill="#ffc94a" stroke="#2a1716" stroke-width="4"/><g transform="translate(300 104) scale(1 1)"><path d="M-16 34h32l8 30h-48Z" fill="#4f8a3c"/><path d="M-17 8-34 0l15 22ZM17 8 34 0 19 22Z" fill="#f2bd92"/><circle cy="18" r="19" fill="#f8caa0"/><path d="M-21 8Q-6-34 30-20L20 9Z" fill="#c8252f"/><rect x="-22" y="3" width="44" height="8" rx="4" fill="#f7f1e1"/><circle cx="31" cy="-20" r="6" fill="#ffc94a"/><circle cx="-7" cy="20" r="2.5"/><circle cx="7" cy="20" r="2.5"/><path d="M-6 27q6 5 12 0" fill="none" stroke="#7a3b2e" stroke-width="2"/></g><g transform="translate(182 128) scale(1 1)"><path d="M-16 34h32l8 30h-48Z" fill="#4f8a3c"/><path d="M-17 8-34 0l15 22ZM17 8 34 0 19 22Z" fill="#f2bd92"/><circle cy="18" r="19" fill="#f8caa0"/><path d="M-21 8Q-6-34 30-20L20 9Z" fill="#2f6b45"/><rect x="-22" y="3" width="44" height="8" rx="4" fill="#f7f1e1"/><circle cx="31" cy="-20" r="6" fill="#ffc94a"/><circle cx="-7" cy="20" r="2.5"/><circle cx="7" cy="20" r="2.5"/><path d="M-6 27q6 5 12 0" fill="none" stroke="#7a3b2e" stroke-width="2"/></g><g transform="translate(420 128) scale(-1 1)"><path d="M-16 34h32l8 30h-48Z" fill="#4f8a3c"/><path d="M-17 8-34 0l15 22ZM17 8 34 0 19 22Z" fill="#f2bd92"/><circle cy="18" r="19" fill="#f8caa0"/><path d="M-21 8Q-6-34 30-20L20 9Z" fill="#2f6b45"/><rect x="-22" y="3" width="44" height="8" rx="4" fill="#f7f1e1"/><circle cx="31" cy="-20" r="6" fill="#ffc94a"/><circle cx="-7" cy="20" r="2.5"/><circle cx="7" cy="20" r="2.5"/><path d="M-6 27q6 5 12 0" fill="none" stroke="#7a3b2e" stroke-width="2"/></g><rect x="234" y="160" width="132" height="42" rx="6" fill="#b9754a"/><path d="M270 150h60v26h-60Z" fill="#f7f1e1"/><path d="m270 150 30 17 30-17" fill="none" stroke="#c8252f" stroke-width="3"/><rect x="128" y="182" width="34" height="28" fill="#c8252f"/><path d="M145 182v28" stroke="#ffc94a" stroke-width="7"/><rect x="452" y="176" width="40" height="34" fill="#2f6b45"/><path d="M472 176v34" stroke="#ffc94a" stroke-width="7"/></svg></div><h1>Paper Elf</h1><p>Send your document like a wish list. The elf takes it to Santa or Krampus.</p>
-<button id="mode">Serious mode</button> <button id="refresh">Refresh files</button><p id="msg" role="status"></p></header>
-<main><article id="drop"><h3>Send the elf a document</h3>
-<textarea id="std" rows="2" placeholder="Optional: check it against a job advert, rules or a checklist"></textarea>
-<input type="file" id="pick" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt" hidden><button id="up">Choose a file</button> or drop it here</article><section id="tree" hidden></section><div id="files"></div></main><div class="knit"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="char-elf" viewBox="0 0 300 300">
+  <!-- floppy hat + pom -->
+  <path d="M76 118 C88 68 148 34 222 28 C192 56 184 88 204 118 C164 104 120 106 76 118 Z" fill="#2f6b45" stroke="#241715" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M196 46 C190 68 196 94 206 116" fill="none" stroke="#1e4a30" stroke-width="9" stroke-linecap="round" opacity=".6"/>
+  <circle cx="132" cy="94" r="5" fill="#ffc94a"/><circle cx="158" cy="70" r="4" fill="#f7f1e1"/><circle cx="166" cy="92" r="3.5" fill="#ffc94a"/>
+  <circle cx="226" cy="26" r="21" fill="#ffc94a" stroke="#241715" stroke-width="6"/>
+  <circle cx="219" cy="20" r="5" fill="#fff3cf" opacity=".7"/>
+  <!-- hair tufts + ears -->
+  <path d="M96 126 C82 132 80 146 88 154 C94 144 102 138 110 136 Z" fill="#7a4425" stroke="#241715" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M204 126 C218 132 220 146 212 154 C206 144 198 138 190 136 Z" fill="#7a4425" stroke="#241715" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="94" cy="168" r="17" fill="#f4c9a4" stroke="#241715" stroke-width="6"/>
+  <circle cx="206" cy="168" r="17" fill="#f4c9a4" stroke="#241715" stroke-width="6"/>
+  <path d="M89 168c2-6 6-8 9-8M211 168c-2-6-6-8-9-8" fill="none" stroke="#d98d69" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- face -->
+  <rect x="98" y="114" width="104" height="118" rx="52" fill="#f4c9a4" stroke="#241715" stroke-width="6"/>
+  <!-- hat cuff -->
+  <rect x="74" y="104" width="136" height="36" rx="18" fill="#f7f1e1" stroke="#241715" stroke-width="6"/>
+  <path d="M94 116v14M112 113v18M130 111v20M150 111v20M170 111v20M188 113v18M206 116v14" stroke="#d7cab0" stroke-width="4" stroke-linecap="round"/>
+  <!-- eyes -->
+  <path d="M114 152c6-5 15-5 21-1M186 152c-6-5-15-5-21-1" fill="none" stroke="#5a2f2b" stroke-width="4.5" stroke-linecap="round"/>
+  <circle cx="127" cy="170" r="7.5" fill="#241715"/><circle cx="124.5" cy="167.5" r="2.4" fill="#fff"/>
+  <circle cx="173" cy="170" r="7.5" fill="#241715"/><circle cx="170.5" cy="167.5" r="2.4" fill="#fff"/>
+  <!-- cheeks, nose, smile -->
+  <circle cx="116" cy="191" r="11" fill="#ee9a86" opacity=".8"/>
+  <circle cx="184" cy="191" r="11" fill="#ee9a86" opacity=".8"/>
+  <ellipse cx="150" cy="184" rx="8" ry="6" fill="#e7a17a"/>
+  <path d="M131 198 C139 210 161 210 169 198" fill="none" stroke="#241715" stroke-width="5.5" stroke-linecap="round"/>
+  <!-- coat -->
+  <path d="M72 310 C72 258 100 234 150 234 C200 234 228 258 228 310 Z" fill="#2f6b45" stroke="#241715" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M150 268v42" stroke="#1e4a30" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="150" cy="286" r="5.5" fill="#ffc94a" stroke="#241715" stroke-width="3"/>
+  <!-- scarf -->
+  <path d="M100 231 C120 246 180 246 200 231 L202 254 C180 269 120 269 98 254 Z" fill="#c8252f" stroke="#241715" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M176 258 C186 266 192 282 190 300 L164 300 C168 284 164 272 156 262 Z" fill="#c8252f" stroke="#241715" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M170 276 L190 280M168 290 L191 292" stroke="#ffc94a" stroke-width="5" stroke-linecap="round"/>
+  <!-- magnifier -->
+  <path d="M251 257 L269 279" stroke="#241715" stroke-width="15" stroke-linecap="round"/>
+  <path d="M251 257 L267 277" stroke="#8b5432" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="232" cy="236" r="24" fill="#cfeaf2" fill-opacity=".72" stroke="#241715" stroke-width="11"/>
+  <circle cx="232" cy="236" r="23.5" fill="none" stroke="#ffc94a" stroke-width="6.5"/>
+  <path d="M221 224c4-5 10-7 16-7" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+  <circle cx="254" cy="263" r="13" fill="#f4c9a4" stroke="#241715" stroke-width="5"/>
+</symbol><symbol id="char-santa" viewBox="0 0 300 300">
+  <!-- hat -->
+  <path d="M72 112 C80 56 144 24 206 38 C194 58 200 82 224 110 C178 98 124 100 72 112 Z" fill="#c8252f" stroke="#241715" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M190 62 C194 78 204 94 220 106" fill="none" stroke="#8f1620" stroke-width="8" stroke-linecap="round" opacity=".65"/>
+  <circle cx="214" cy="44" r="20" fill="#f7f1e1" stroke="#241715" stroke-width="6"/>
+  <!-- ears + face -->
+  <circle cx="88" cy="172" r="16" fill="#f4c9a4" stroke="#241715" stroke-width="6"/>
+  <circle cx="212" cy="172" r="16" fill="#f4c9a4" stroke="#241715" stroke-width="6"/>
+  <ellipse cx="150" cy="166" rx="62" ry="60" fill="#f4c9a4" stroke="#241715" stroke-width="6"/>
+  <!-- hat cuff -->
+  <rect x="72" y="98" width="152" height="36" rx="18" fill="#f7f1e1" stroke="#241715" stroke-width="6" transform="rotate(-4 148 116)"/>
+  <path d="M100 108v15M124 105v17M148 104v17M172 105v17M196 108v15" stroke="#d7cab0" stroke-width="4" stroke-linecap="round" transform="rotate(-4 148 116)"/>
+  <!-- eyes, cheeks, nose -->
+  <circle cx="126" cy="167" r="6.5" fill="#241715"/><circle cx="123.8" cy="164.8" r="2.1" fill="#fff"/>
+  <circle cx="174" cy="167" r="6.5" fill="#241715"/><circle cx="171.8" cy="164.8" r="2.1" fill="#fff"/>
+  <circle cx="106" cy="187" r="11" fill="#ee8b7c" opacity=".8"/>
+  <circle cx="194" cy="187" r="11" fill="#ee8b7c" opacity=".8"/>
+  <circle cx="150" cy="182" r="12" fill="#e8997a" stroke="#241715" stroke-width="4"/>
+  <circle cx="146" cy="178" r="3" fill="#fff" opacity=".45"/>
+  <!-- coat -->
+  <path d="M62 310 C62 254 98 230 150 230 C202 230 238 254 238 310 Z" fill="#c8252f" stroke="#241715" stroke-width="6" stroke-linejoin="round"/>
+  <!-- beard -->
+  <path d="M86 176 C80 208 88 238 112 252 C112 272 132 292 150 292 C168 292 188 272 188 252 C212 238 220 208 214 176 C204 196 186 204 150 204 C114 204 96 196 86 176 Z" fill="#f7f1e1" stroke="#241715" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M112 246c4 8 10 12 16 14M188 246c-4 8-10 12-16 14M150 250v28" fill="none" stroke="#d9cdb5" stroke-width="4" stroke-linecap="round"/>
+  <!-- moustache -->
+  <path d="M150 202 C136 192 112 192 100 204 C112 218 136 218 150 208 C164 218 188 218 200 204 C188 192 164 192 150 202 Z" fill="#fffdf8" stroke="#241715" stroke-width="5.5" stroke-linejoin="round"/>
+  <!-- holly on cuff -->
+  <g transform="translate(92 95)">
+    <path d="M0 0c-10-8-19-5-22 2 9 5 17 4 22-2z" fill="#2f6b45" stroke="#241715" stroke-width="3.5"/>
+    <path d="M0 0c10-8 19-5 22 2-9 5-17 4-22-2z" fill="#2f6b45" stroke="#241715" stroke-width="3.5"/>
+    <circle cx="0" cy="5" r="5" fill="#c8252f" stroke="#241715" stroke-width="3"/>
+  </g>
+</symbol><symbol id="char-krampus" viewBox="0 0 300 300">
+  <!-- soft curly horns -->
+  <path d="M112 98 C88 88 72 64 82 40 C92 60 108 70 130 80 Z" fill="#f7f1e1" stroke="#241715" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M188 98 C212 88 228 64 218 40 C208 60 192 70 170 80 Z" fill="#f7f1e1" stroke="#241715" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M86 56c8 4 13 8 17 14M92 74c6 2 10 4 14 8M214 56c-8 4-13 8-17 14M208 74c-6 2-10 4-14 8" fill="none" stroke="#d9c7a8" stroke-width="4" stroke-linecap="round"/>
+  <!-- ears -->
+  <path d="M80 122 C54 112 44 130 56 148 C64 160 82 162 98 156 Z" fill="#3a2233" stroke="#241715" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M220 122 C246 112 256 130 244 148 C236 160 218 162 202 156 Z" fill="#3a2233" stroke="#241715" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M68 135c6 2 12 6 16 12M232 135c-6 2-12 6-16 12" fill="none" stroke="#d98b8b" stroke-width="4" stroke-linecap="round"/>
+  <!-- round body + tummy -->
+  <path d="M64 310 C64 252 96 218 150 218 C204 218 236 252 236 310 Z" fill="#3a2233" stroke="#241715" stroke-width="6" stroke-linejoin="round"/>
+  <ellipse cx="150" cy="274" rx="48" ry="46" fill="#f1d7b8" stroke="#241715" stroke-width="5"/>
+  <!-- fluffy head -->
+  <ellipse cx="150" cy="138" rx="68" ry="62" fill="#3a2233" stroke="#241715" stroke-width="6"/>
+  <path d="M84 154c10 10 18 16 28 20M216 154c-10 10-18 16-28 20" fill="none" stroke="#241715" stroke-width="5" stroke-linecap="round"/>
+  <!-- muzzle -->
+  <ellipse cx="150" cy="164" rx="45" ry="33" fill="#f1d7b8" stroke="#241715" stroke-width="5"/>
+  <!-- eyes + cheeks + nose -->
+  <path d="M108 114c6-5 15-5 21 0M171 114c6-5 15-5 21 0" fill="none" stroke="#6b4258" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="120" cy="129" r="7" fill="#241715"/><circle cx="117.5" cy="126.5" r="2.3" fill="#fff"/>
+  <circle cx="180" cy="129" r="7" fill="#241715"/><circle cx="177.5" cy="126.5" r="2.3" fill="#fff"/>
+  <circle cx="101" cy="156" r="11" fill="#e27f7f" opacity=".85"/>
+  <circle cx="199" cy="156" r="11" fill="#e27f7f" opacity=".85"/>
+  <path d="M139 152 C143 145 157 145 161 152 C162 158 156 163 150 163 C144 163 138 158 139 152 Z" fill="#241715"/>
+  <ellipse cx="146" cy="150" rx="3" ry="2" fill="#fff" opacity=".5"/>
+  <!-- goofy smile + tiny fangs + tongue -->
+  <path d="M132 170 C140 190 160 190 168 170 Z" fill="#8f1620" stroke="#241715" stroke-width="4.5" stroke-linejoin="round"/>
+  <ellipse cx="150" cy="181" rx="8" ry="4" fill="#d94a52"/>
+  <path d="M137 172l4 9 4-9zM155 172l4 9 4-9z" fill="#fffdf8" stroke="#241715" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- holly behind horn -->
+  <g transform="translate(202 86) rotate(14)">
+    <path d="M0 0c-12-8-22-4-24 4 10 4 18 2 24-4z" fill="#2f6b45" stroke="#241715" stroke-width="3.5"/>
+    <path d="M0 0c12-8 22-4 24 4-10 4-18 2-24-4z" fill="#2f6b45" stroke="#241715" stroke-width="3.5"/>
+    <circle cx="0" cy="5" r="5" fill="#c8252f" stroke="#241715" stroke-width="3"/>
+  </g>
+  <!-- clipboard with gentle warning -->
+  <rect x="112" y="236" width="76" height="62" rx="9" fill="#f7f1e1" stroke="#241715" stroke-width="5"/>
+  <rect x="134" y="230" width="32" height="13" rx="5" fill="#ffc94a" stroke="#241715" stroke-width="4"/>
+  <path d="M150 249l18 31h-36z" fill="#c8252f" stroke="#241715" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M150 260v9" stroke="#f7f1e1" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="150" cy="276" r="2.6" fill="#f7f1e1"/>
+  <!-- paws holding the clipboard -->
+  <circle cx="104" cy="266" r="15" fill="#3a2233" stroke="#241715" stroke-width="6"/>
+  <circle cx="196" cy="266" r="15" fill="#3a2233" stroke="#241715" stroke-width="6"/>
+  <path d="M97 264h7M101 271h6M203 264h-7M199 271h-6" stroke="#f1d7b8" stroke-width="3" stroke-linecap="round"/>
+</symbol></svg>
+<nav><strong>Paper Elf</strong><button id="mode">Serious mode</button><button id="refresh">Refresh files</button></nav>
+<div class="banner"><div class="knit"></div>
+<header><div><h1>Paper Elf</h1>
+<p>Meet Pip, your Christmas elf. She reads the fine print, tracks deadlines and checks suspicious offers <strong>before you pay.</strong></p>
+<div class="actions"><button id="sample">Try a sample</button><button id="login">Connect Box</button></div></div>
+<div class="elf hero"><svg viewBox="0 0 640 620" role="img" aria-labelledby="heroArtTitle heroArtDesc">
+          <title id="heroArtTitle">Pip the Paper Elf at her desk in a busy Christmas workshop</title>
+          <desc id="heroArtDesc">A flat, warm illustration of a cosy workshop with a snowy window, a decorated fir tree, shelves of toys and gifts, twinkling string lights and a cheerful elf in a green hat examining a document with a magnifying glass.</desc>
+          <defs>
+            <pattern id="hDots" width="36" height="36" patternUnits="userSpaceOnUse"><circle cx="18" cy="18" r="1.6" fill="#f7f1e1" opacity=".16"/></pattern>
+            <clipPath id="hWin"><circle cx="94" cy="132" r="60"/></clipPath>
+          </defs>
+          <rect width="640" height="620" fill="#2f6b45"/>
+          <rect width="640" height="620" fill="url(#hDots)"/>
+
+          <!-- snowy window -->
+          <g>
+            <circle cx="94" cy="132" r="70" fill="#5a2f2b" stroke="#241715" stroke-width="5"/>
+            <circle cx="94" cy="132" r="60" fill="#24365e"/>
+            <g clip-path="url(#hWin)">
+              <rect x="34" y="72" width="120" height="120" fill="#24365e"/>
+              <circle cx="116" cy="104" r="17" fill="#ffc94a"/>
+              <circle cx="109" cy="100" r="15" fill="#24365e"/>
+              <g fill="#f7f1e1" opacity=".92">
+                <circle cx="58" cy="92" r="2.4"/><circle cx="76" cy="108" r="1.8"/><circle cx="128" cy="126" r="2"/>
+                <circle cx="52" cy="128" r="1.8"/><circle cx="88" cy="84" r="1.6"/><circle cx="138" cy="92" r="1.6"/>
+              </g>
+              <ellipse cx="70" cy="190" rx="74" ry="38" fill="#3b5585"/>
+              <ellipse cx="112" cy="194" rx="78" ry="34" fill="#e9e3d4"/>
+              <path d="M146 160l7-14 7 14zM154 166l6-11 6 11z" fill="#2f6b45"/>
+              <path d="M94 66V198M32 132H156" stroke="#241715" stroke-width="11"/>
+              <path d="M94 66V198M32 132H156" stroke="#5a2f2b" stroke-width="6"/>
+            </g>
+            <circle cx="94" cy="132" r="60" fill="none" stroke="#241715" stroke-width="4"/>
+            <circle cx="94" cy="132" r="68" fill="none" stroke="#3e1f1c" stroke-width="2" opacity=".7"/>
+            <rect x="18" y="196" width="152" height="16" rx="7" fill="#6b3a2f" stroke="#241715" stroke-width="4"/>
+            <path d="M28 197c8-11 22-11 30-3 8-10 25-10 33 0 9-8 22-6 28 1 8-6 19-3 23 2z" fill="#f7f1e1" stroke="#241715" stroke-width="3.5" stroke-linejoin="round"/>
+          </g>
+
+          <!-- fir tree behind the desk -->
+          <g>
+            <path d="M94 272 L124 324 H64 Z" fill="#3d7f55" stroke="#241715" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M94 310 L142 380 H46 Z" fill="#35724c" stroke="#241715" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M94 352 L166 452 H22 Z" fill="#3a7a50" stroke="#241715" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M70 320 Q94 330 118 320M56 374 Q94 388 132 374" fill="none" stroke="#ffc94a" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 8"/>
+            <path d="M70 324h18M56 378h24M40 440c10-6 22-6 32-1" fill="none" stroke="#f7f1e1" stroke-width="4" stroke-linecap="round" opacity=".55"/>
+            <circle cx="94" cy="300" r="6.5" fill="#c8252f" stroke="#241715" stroke-width="3"/>
+            <circle cx="78" cy="314" r="5" fill="#ffc94a" stroke="#241715" stroke-width="2.5"/>
+            <circle cx="110" cy="344" r="7" fill="#f7f1e1" stroke="#241715" stroke-width="3"/>
+            <circle cx="72" cy="358" r="7" fill="#c8252f" stroke="#241715" stroke-width="3"/>
+            <circle cx="124" cy="366" r="6" fill="#ffc94a" stroke="#241715" stroke-width="2.5"/>
+            <circle cx="94" cy="398" r="8" fill="#c8252f" stroke="#241715" stroke-width="3"/>
+            <circle cx="56" cy="410" r="6.5" fill="#ffc94a" stroke="#241715" stroke-width="3"/>
+            <circle cx="132" cy="416" r="7" fill="#f7f1e1" stroke="#241715" stroke-width="3"/>
+            <circle cx="74" cy="436" r="6" fill="#f7f1e1" stroke="#241715" stroke-width="3"/>
+            <circle cx="150" cy="438" r="6" fill="#ffc94a" stroke="#241715" stroke-width="3"/>
+            <circle cx="112" cy="440" r="5.5" fill="#c8252f" stroke="#241715" stroke-width="2.5"/>
+            <path d="M94 222 L101 238 L119 239 L105 250 L110 267 L94 258 L78 267 L83 250 L69 239 L87 238 Z" fill="#ffc94a" stroke="#241715" stroke-width="4.5" stroke-linejoin="round"/>
+          </g>
+
+          <!-- shelf one: train, books, snow globe -->
+          <g>
+            <rect x="408" y="118" width="224" height="14" rx="5" fill="#5a2f2b" stroke="#241715" stroke-width="4"/>
+            <path d="M430 132l0 24 20-24zM610 132l0 24-20-24z" fill="#3f1f1c"/>
+            <g transform="translate(8 0)">
+              <path d="M406 110l10-14v14z" fill="#ffc94a" stroke="#241715" stroke-width="3.5" stroke-linejoin="round"/>
+              <rect x="412" y="86" width="50" height="24" rx="7" fill="#c8252f" stroke="#241715" stroke-width="4"/>
+              <rect x="448" y="72" width="24" height="26" rx="5" fill="#ffc94a" stroke="#241715" stroke-width="4"/>
+              <rect x="454" y="78" width="12" height="10" rx="2.5" fill="#24365e" stroke="#241715" stroke-width="2.5"/>
+              <rect x="420" y="72" width="10" height="16" rx="3" fill="#241715"/>
+              <circle cx="424" cy="111" r="8" fill="#241715"/><circle cx="424" cy="111" r="3" fill="#ffc94a"/>
+              <circle cx="448" cy="111" r="8" fill="#241715"/><circle cx="448" cy="111" r="3" fill="#ffc94a"/>
+              <circle cx="466" cy="111" r="6" fill="#241715"/><circle cx="466" cy="111" r="2.3" fill="#ffc94a"/>
+              <path d="M412 96h46" stroke="#8f1620" stroke-width="3" stroke-linecap="round"/>
+            </g>
+            <g transform="translate(16 0)">
+              <rect x="484" y="102" width="48" height="14" rx="4" fill="#ffc94a" stroke="#241715" stroke-width="3.5"/>
+              <rect x="488" y="89" width="40" height="13" rx="4" fill="#c8252f" stroke="#241715" stroke-width="3.5"/>
+              <rect x="483" y="76" width="46" height="13" rx="4" fill="#f7f1e1" stroke="#241715" stroke-width="3.5"/>
+              <path d="M492 82h12M496 108h14" stroke="#8f1620" stroke-width="2.5" stroke-linecap="round"/>
+            </g>
+            <g transform="translate(14 0)">
+              <rect x="556" y="102" width="46" height="16" rx="6" fill="#5a2f2b" stroke="#241715" stroke-width="3.5"/>
+              <rect x="566" y="96" width="26" height="9" rx="3" fill="#ffc94a" stroke="#241715" stroke-width="3"/>
+              <circle cx="579" cy="76" r="25" fill="#bfe3f2" stroke="#241715" stroke-width="4"/>
+              <circle cx="579" cy="84" r="8" fill="#f7f1e1" stroke="#241715" stroke-width="2.5"/>
+              <circle cx="579" cy="72" r="5.5" fill="#f7f1e1" stroke="#241715" stroke-width="2.5"/>
+              <path d="M575 84h8" stroke="#c8252f" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="570" cy="66" r="1.6" fill="#fff"/><circle cx="590" cy="72" r="1.6" fill="#fff"/><circle cx="586" cy="88" r="1.4" fill="#fff"/>
+              <path d="M566 62c4-5 10-8 16-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+            </g>
+          </g>
+
+          <!-- shelf two: wrapped gifts, toy rocket, blocks -->
+          <g>
+            <rect x="408" y="198" width="224" height="14" rx="5" fill="#5a2f2b" stroke="#241715" stroke-width="4"/>
+            <path d="M430 212l0 24 20-24zM610 212l0 24-20-24z" fill="#3f1f1c"/>
+            <g>
+              <rect x="418" y="164" width="36" height="34" rx="5" fill="#c8252f" stroke="#241715" stroke-width="3.5"/>
+              <rect x="432" y="166" width="8" height="30" fill="#ffc94a"/><rect x="420" y="178" width="32" height="7" fill="#ffc94a"/>
+              <path d="M436 164c-10-12-22-8-16 2 4 4 10 2 16-2zM436 164c10-12 22-8 16 2-4 4-10 2-16-2z" fill="#ffc94a" stroke="#241715" stroke-width="3" stroke-linejoin="round"/>
+            </g>
+            <g>
+              <rect x="454" y="152" width="42" height="46" rx="5" fill="#ffc94a" stroke="#241715" stroke-width="3.5"/>
+              <rect x="470" y="154" width="9" height="42" fill="#c8252f"/><rect x="456" y="170" width="38" height="8" fill="#c8252f"/>
+              <path d="M474 152c-10-14-24-10-18 1 4 5 11 4 18 1zM474 152c10-14 24-10 18 1-4 5-11 4-18 1z" fill="#f7f1e1" stroke="#241715" stroke-width="3" stroke-linejoin="round"/>
+            </g>
+            <g>
+              <path d="M530 186l-10 12h10zM558 186l10 12h-10z" fill="#c8252f" stroke="#241715" stroke-width="3.5" stroke-linejoin="round"/>
+              <rect x="530" y="160" width="28" height="38" rx="14" fill="#f7f1e1" stroke="#241715" stroke-width="3.5"/>
+              <path d="M530 170c0-16 14-26 14-26s14 10 14 26z" fill="#c8252f" stroke="#241715" stroke-width="3.5" stroke-linejoin="round"/>
+              <path d="M531 185h26" stroke="#ffc94a" stroke-width="6"/>
+              <circle cx="544" cy="174" r="7" fill="#24365e" stroke="#241715" stroke-width="3"/>
+            </g>
+            <g>
+              <rect x="580" y="180" width="20" height="18" rx="3" fill="#2f6b45" stroke="#241715" stroke-width="3"/>
+              <rect x="600" y="180" width="20" height="18" rx="3" fill="#f7f1e1" stroke="#241715" stroke-width="3"/>
+              <rect x="590" y="162" width="20" height="18" rx="3" fill="#c8252f" stroke="#241715" stroke-width="3"/>
+            </g>
+          </g>
+
+          <!-- string lights -->
+          <path d="M162 16 Q262 86 366 42 Q410 24 444 12" fill="none" stroke="#241715" stroke-width="4" stroke-linecap="round"/>
+          <g transform="translate(202 39)"><circle cx="0" cy="19" r="14" fill="#ffc94a" opacity=".16"/><path d="M0 0v8" stroke="#241715" stroke-width="3"/><rect x="-4" y="7" width="8" height="6" rx="2" fill="#241715"/><circle cx="0" cy="19" r="7.5" fill="#ffc94a" stroke="#241715" stroke-width="3"/><circle cx="-2.4" cy="16.6" r="1.8" fill="#fff" opacity=".55"/></g>
+          <g transform="translate(243 54)"><circle cx="0" cy="19" r="14" fill="#c8252f" opacity=".2"/><path d="M0 0v8" stroke="#241715" stroke-width="3"/><rect x="-4" y="7" width="8" height="6" rx="2" fill="#241715"/><circle cx="0" cy="19" r="7.5" fill="#c8252f" stroke="#241715" stroke-width="3"/><circle cx="-2.4" cy="16.6" r="1.8" fill="#fff" opacity=".45"/></g>
+          <g transform="translate(283 59)"><circle cx="0" cy="19" r="14" fill="#f7f1e1" opacity=".16"/><path d="M0 0v8" stroke="#241715" stroke-width="3"/><rect x="-4" y="7" width="8" height="6" rx="2" fill="#241715"/><circle cx="0" cy="19" r="7.5" fill="#f7f1e1" stroke="#241715" stroke-width="3"/><circle cx="-2.4" cy="16.6" r="1.8" fill="#fff" opacity=".6"/></g>
+          <g transform="translate(325 55)"><circle cx="0" cy="19" r="14" fill="#ffc94a" opacity=".16"/><path d="M0 0v8" stroke="#241715" stroke-width="3"/><rect x="-4" y="7" width="8" height="6" rx="2" fill="#241715"/><circle cx="0" cy="19" r="7.5" fill="#ffc94a" stroke="#241715" stroke-width="3"/><circle cx="-2.4" cy="16.6" r="1.8" fill="#fff" opacity=".55"/></g>
+          <g transform="translate(366 42)"><circle cx="0" cy="19" r="14" fill="#c8252f" opacity=".2"/><path d="M0 0v8" stroke="#241715" stroke-width="3"/><rect x="-4" y="7" width="8" height="6" rx="2" fill="#241715"/><circle cx="0" cy="19" r="7.5" fill="#c8252f" stroke="#241715" stroke-width="3"/><circle cx="-2.4" cy="16.6" r="1.8" fill="#fff" opacity=".45"/></g>
+          <g transform="translate(392 32)"><circle cx="0" cy="19" r="14" fill="#f7f1e1" opacity=".16"/><path d="M0 0v8" stroke="#241715" stroke-width="3"/><rect x="-4" y="7" width="8" height="6" rx="2" fill="#241715"/><circle cx="0" cy="19" r="7.5" fill="#f7f1e1" stroke="#241715" stroke-width="3"/><circle cx="-2.4" cy="16.6" r="1.8" fill="#fff" opacity=".6"/></g>
+          <g transform="translate(415 23)"><circle cx="0" cy="19" r="14" fill="#ffc94a" opacity=".16"/><path d="M0 0v8" stroke="#241715" stroke-width="3"/><rect x="-4" y="7" width="8" height="6" rx="2" fill="#241715"/><circle cx="0" cy="19" r="7.5" fill="#ffc94a" stroke="#241715" stroke-width="3"/><circle cx="-2.4" cy="16.6" r="1.8" fill="#fff" opacity=".55"/></g>
+
+          <!-- hanging sign -->
+          <path d="M372 0V32M510 0V32" stroke="#241715" stroke-width="4"/>
+          <g transform="rotate(-1.2 441 54)">
+            <rect x="356" y="32" width="170" height="44" rx="10" fill="#f7f1e1" stroke="#241715" stroke-width="4"/>
+            <text x="441" y="60" text-anchor="middle" font-family="Nunito, Segoe UI, sans-serif" font-weight="900" font-size="14" letter-spacing=".6" fill="#5a2f2b">FINE PRINT DEPT.</text>
+          </g>
+
+          <!-- pinned notes on the wall -->
+          <g transform="rotate(4 520 296)">
+            <rect x="488" y="266" width="66" height="58" rx="5" fill="#f7f1e1" stroke="#241715" stroke-width="3.5"/>
+            <path d="M499 284h44M499 294h34M499 304h40" stroke="#b9a88e" stroke-width="3.2" stroke-linecap="round"/>
+            <circle cx="521" cy="270" r="5.5" fill="#c8252f" stroke="#241715" stroke-width="2.5"/>
+          </g>
+          <g transform="rotate(-5 580 320)">
+            <rect x="554" y="288" width="52" height="62" rx="5" fill="#ffc94a" stroke="#241715" stroke-width="3.5"/>
+            <path d="M564 306h32M564 316h24M564 326h28" stroke="#8f1620" stroke-width="3.2" stroke-linecap="round"/>
+            <circle cx="580" cy="293" r="5.5" fill="#2f6b45" stroke="#241715" stroke-width="2.5"/>
+          </g>
+          <!-- Pip, the Paper Elf (original inline symbol) -->
+          <path d="M368 414 Q388 421 404 414" fill="none" stroke="#241715" stroke-width="32" stroke-linecap="round"/>
+          <path d="M368 414 Q388 421 404 414" fill="none" stroke="#2f6b45" stroke-width="23" stroke-linecap="round"/>
+          <use href="#char-elf" x="150" y="150" width="300" height="300"/>
+          <path d="M405 350l4 8 8 4-8 4-4 8-4-8-8-4 8-4z" fill="#ffc94a" opacity=".95"/>
+
+          <!-- cocoa mug + little gift on the desk -->
+          <g>
+            <path d="M185 398c-7-10 6-15 0-26M199 398c-7-10 6-15 0-26" fill="none" stroke="#f7f1e1" stroke-width="4" stroke-linecap="round" opacity=".62"/>
+            <circle cx="212" cy="430" r="13" fill="none" stroke="#241715" stroke-width="10"/>
+            <circle cx="212" cy="430" r="13" fill="none" stroke="#f7f1e1" stroke-width="5"/>
+            <rect x="164" y="404" width="46" height="54" rx="10" fill="#f7f1e1" stroke="#241715" stroke-width="4"/>
+            <path d="M168 423h38v15h-38z" fill="#c8252f"/>
+            <path d="M187 435c-6-4-8-7-6-10 2-2 4-1 6 1 2-2 4-3 6-1 2 3 0 6-6 10z" fill="#ffc94a"/>
+          </g>
+          <g>
+            <rect x="554" y="414" width="52" height="44" rx="6" fill="#ffc94a" stroke="#241715" stroke-width="4"/>
+            <rect x="573" y="417" width="14" height="38" fill="#c8252f"/>
+            <rect x="557" y="431" width="46" height="10" fill="#c8252f"/>
+            <path d="M580 414c-12-16-28-12-22 0 4 6 12 6 22 4z" fill="#c8252f" stroke="#241715" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M580 414c12-16 28-12 22 0-4 6-12 6-22 4z" fill="#c8252f" stroke="#241715" stroke-width="3.5" stroke-linejoin="round"/>
+            <circle cx="580" cy="416" r="7" fill="#ffc94a" stroke="#241715" stroke-width="3.5"/>
+          </g>
+
+          <!-- desk -->
+          <rect x="12" y="470" width="616" height="152" rx="12" fill="#5a2f2b" stroke="#241715" stroke-width="5"/>
+          <rect x="42" y="496" width="188" height="92" rx="12" fill="none" stroke="#3e1f1c" stroke-width="4"/>
+          <rect x="410" y="496" width="188" height="92" rx="12" fill="none" stroke="#3e1f1c" stroke-width="4"/>
+          <rect x="252" y="494" width="136" height="94" rx="14" fill="#653631" stroke="#241715" stroke-width="4"/>
+          <circle cx="320" cy="541" r="8" fill="#ffc94a" stroke="#241715" stroke-width="3"/>
+          <rect x="12" y="446" width="616" height="30" rx="14" fill="#6b3a2f" stroke="#241715" stroke-width="5"/>
+          <path d="M30 457H610" stroke="#8f5a49" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+
+          <!-- document under the magnifier -->
+          <path d="M330 449 L458 449 L482 473 L314 473 Z" fill="#f7f1e1" stroke="#241715" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M346 457h74M340 463h58M332 469h44" stroke="#b9a88e" stroke-width="3" stroke-linecap="round"/>
+          <path d="M446 455h10l-3 4 3 4h-10z" fill="#c8252f" opacity=".85"/>
+        </svg><span class="seal">Fine print</span></div></header>
+<div class="knit"></div></div>
+<dialog id="access"><form><h3>Open your Box folder</h3><label>Paper Elf access key<input id="secret" type="password" required></label><button>Connect</button> <button type="button" id="cancel">Cancel</button></form></dialog>
+<main><article id="drop"><h3>Send Pip a document</h3>
+<label for="std">What should Pip check? (optional)</label>
+<textarea id="std" rows="2" maxlength="4000" placeholder="Paste a job advert, rules or a checklist"></textarea>
+<input type="file" id="pick" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt" hidden>
+<div class="actions"><button id="up">Choose a file</button><span>or drop it here</span></div>
+<p><small>PDF, PNG, JPG, WEBP or TXT up to 10 MB. Uploads go to Box and Gemini. Pip may search the web for sender and contact details.</small></p></article>
+<p id="msg" role="status"></p><section id="tree" hidden></section><div id="files"></div></main><div class="knit"></div>
 <script>
 const $=id=>document.getElementById(id),drafts={};
-let key=sessionStorage.getItem("key")||prompt("Access key")||"";
+let key=sessionStorage.getItem("key")||"";
 // textContent only: document text is never treated as HTML.
 const el=(tag,text,parent,cls)=>{const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;parent.append(n);return n};
-for(let i=0;i<14;i++)el("i","",$("lights"));
-for(let i=0;i<25;i++){const s=el("span","❄",document.body,"snow");s.style.left=Math.random()*98+"vw";s.style.animationDuration=7+Math.random()*9+"s";s.style.animationDelay=-Math.random()*12+"s"}
-
 function tree(files){
   const due=files.flatMap(f=>(f.doc?.result?.actions||[]).filter(a=>a.due).map(a=>({...a,name:f.name}))).sort((a,b)=>a.due.localeCompare(b.due));
   const t=$("tree");t.replaceChildren();t.hidden=!due.length;
   el("h3","Deadline tree",t);el("div","⭐",t,"elf");
   for(const a of due){const days=Math.ceil((new Date(a.due+"T23:59:59")-Date.now())/864e5);
-    el("span",`${a.due}: ${a.task} (${a.name})${days<0?" — date passed":""}`,t,"bauble"+(days<0?" late":days<=7?" soon":""))}
+    el("span",`${a.due}: ${a.task} (${a.name})${days<0?" — date passed":""}`,t,"bauble"+(days<0?" late":days<=7?" soon":""));el("blockquote",a.quote,t)}
 }
 
 // Fixed, trusted artwork. Document text never goes through innerHTML.
-const ART={nice:`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M14 100q4-34 36-34t36 34Z" fill="#c8252f"/><circle cx="50" cy="46" r="24" fill="#f8caa0"/><g fill="#f7f1e1" stroke="#d9cfbb"><path d="M26 50q-6 22 10 26 4 14 14 12 10 2 14-12 16-4 10-26-12 14-24 6-12 8-24-6Z"/><rect x="23" y="24" width="54" height="11" rx="5.5"/></g><path d="M27 25Q42-6 68 8q16 8 16 26l-10-4-1-5Z" fill="#c8252f"/><circle cx="83" cy="36" r="7" fill="#f7f1e1"/><g fill="none" stroke="#8a5038" stroke-width="2"><circle cx="40" cy="45" r="7"/><circle cx="60" cy="45" r="7"/><path d="M47 45h6"/></g><circle cx="40" cy="45" r="2.5"/><circle cx="60" cy="45" r="2.5"/><circle cx="50" cy="56" r="6" fill="#ee9d85"/><path d="M41 67q9 7 18 0" fill="none" stroke="#7a3b2e" stroke-width="3"/></svg>`,workshop:`<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="18" y="44" width="64" height="46" rx="3" fill="#2f6b45"/><rect x="12" y="31" width="76" height="17" rx="3" fill="#3d8556"/><path d="M44 31h12v59H44Z" fill="#ffc94a"/><path d="M50 31C10 20 30-4 50 28 70-4 90 20 50 31Z" fill="#ffc94a"/></svg>`,naughty:`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M32 30C8 30 6 6 20 3c-8 12 6 17 20 16M68 30c24 0 26-24 12-27 8 12-6 17-20 16" fill="#b98b5e" stroke="#2a1716" stroke-width="2"/><path d="M24 92Q8 62 25 40L14 34l18-2q18-14 36 0l18 2-11 6q17 22 1 52Z" fill="#4a2c3d"/><path d="M27 68q23 10 46 0l4 24H23Z" fill="#2f6b45"/><path d="m24 82 7-6 7 6 6-6 6 6 6-6 6 6 7-6 7 6" fill="none" stroke="#f7f1e1" stroke-width="3"/><g fill="#f7f1e1"><circle cx="40" cy="46" r="7"/><circle cx="60" cy="46" r="7"/><path d="m42 60 4 8 4-7M50 61l4 7 4-8"/></g><g fill="#2a1716"><circle cx="41" cy="47" r="3"/><circle cx="59" cy="47" r="3"/></g><path d="M42 60q8 5 16 0" fill="none" stroke="#2a1716" stroke-width="2"/><g fill="#e8707a"><circle cx="31" cy="56" r="4"/><circle cx="69" cy="56" r="4"/></g><g fill="#2a1716"><ellipse cx="36" cy="95" rx="10" ry="5"/><ellipse cx="64" cy="95" rx="10" ry="5"/></g></svg>`,unsure:`<svg viewBox="-40 -36 80 104" aria-hidden="true"><g transform="translate(0 0) scale(1 1)"><path d="M-16 34h32l8 30h-48Z" fill="#4f8a3c"/><path d="M-17 8-34 0l15 22ZM17 8 34 0 19 22Z" fill="#f2bd92"/><circle cy="18" r="19" fill="#f8caa0"/><path d="M-21 8Q-6-34 30-20L20 9Z" fill="#2f6b45"/><rect x="-22" y="3" width="44" height="8" rx="4" fill="#f7f1e1"/><circle cx="31" cy="-20" r="6" fill="#ffc94a"/><circle cx="-7" cy="20" r="2.5"/><circle cx="7" cy="20" r="2.5"/><path d="M-6 27q6 5 12 0" fill="none" stroke="#7a3b2e" stroke-width="2"/></g></svg>`};
+const ART=Object.fromEntries(Object.entries({nice:"santa",workshop:"santa",naughty:"krampus",unsure:"elf"}).map(([route,name])=>[route,'<svg viewBox="0 0 300 300" aria-hidden="true"><use href="#char-'+name+'"/></svg>']));
 const STORY={
  nice:["Santa’s Nice List","No red flags found. That doesn’t prove it’s genuine."],
  workshop:["Santa’s workshop","This one needs work. There’s a present below."],
@@ -98,6 +409,7 @@ function scene(d,c){
   s.innerHTML=ART[d.route];const t=el("div","",s);el("h3",STORY[d.route][0],t);el("p",STORY[d.route][1],t);
   if(d.route==="naughty"){const sh=el("div","",w,"shred");for(let i=0;i<10;i++)el("i","",sh);
     el("h4","What to do now",c);const ol=el("ol","",c);NAUGHTY.forEach(x=>el("li",x,ol))}
+  if(d.route==="workshop"&&!d.gift)el("p","Draft unavailable. Review the checklist below.",c);
   if(d.gift){const g=el("details","",c);el("summary","🎁 Unwrap your present",g);
     d.gift.changes.forEach(x=>el("p","• "+x,g));el("pre",d.gift.improved,g);
     el("p","Check every line and fill in the [gaps] before using it.",g);
@@ -108,33 +420,34 @@ function results(d,c){
   if(d.route)scene(d,c);
   const r=d.result;
   if(d.status==="unreadable")el("p","I couldn’t read this. Upload a sharper copy.",c);
+  if(!r.readable)return;
   const bad=r.warnings.length,failed=d.report?.checks.filter(k=>k.result==="fail").length||0;
-  el("p",bad?`😈 Naughty list: ${bad} warning sign(s)`:failed?`🧝 Needs work: ${failed} check(s) failed`:"🎁 No warning signs spotted. That doesn’t prove it’s safe.",c,"meter");
+  el("p",bad?`${bad} warning sign${bad===1?"":"s"}`:failed?`🧝 Needs work: ${failed} check(s) failed`:"🎁 No warning signs spotted. That doesn’t prove it’s safe.",c,"meter");
   el("p",[r.sender,r.type,r.amount].filter(Boolean).join(", "),c);el("p",r.summary,c);
   for(const s of d.seenBefore||[])el("p","🧠 I’ve seen this before: "+s,c,"mismatch");
   for(const a of r.actions){el("p",`To do: ${a.task} (${a.due||"no clear date"})`,c);el("blockquote",a.quote,c)}
-  if(bad)el("h4","Warning signs",c);
+  if(bad)el("h4","Why Pip flagged this",c);
   for(const w of r.warnings){el("p",w.reason,c,"mismatch");el("blockquote",w.quote,c);el("p","Verify: "+w.verify,c)}
   if(d.investigation){el("h4","Evidence board",c);
     const label={match:"✅ Checks out",mismatch:"🚩 Red flag",unconfirmed:"❔ Unconfirmed"};
     for(const k of d.investigation.clues){const n=el("p",`${label[k.status]}: ${k.finding} `,c,k.status);
-      if(k.source?.startsWith("http")){const a=el("a","source",n);a.href=k.source;a.target="_blank";a.rel="noreferrer"}}
+      if(/^https?:\/\//i.test(k.source)){const a=el("a","source",n);a.href=k.source;a.target="_blank";a.rel="noreferrer"}}
     el("p","A matching detail doesn’t prove the document is genuine.",c)}
   if(d.report){el("h4","Checklist",c);el("p","Standard: "+d.report.standard,c);
     const mark={pass:["✅ Pass","match"],fail:["❌ Fail","mismatch"],unsure:["❔ Can’t tell","unconfirmed"]};
     for(const k of d.report.checks){el("p",`${mark[k.result][0]}: ${k.item}. ${k.note}`,c,mark[k.result][1]);if(k.quote)el("blockquote",k.quote,c)}}
   if(r.draftReply){el("h4","Draft reply",c);el("p","Send only to a contact you found yourself, never one printed in a suspicious document.",c);el("pre",r.draftReply,c)}
-  el("button","🔊 Hear the verdict",c).onclick=()=>hear(d.fileId);
+  if(d.fileId!=="sample")el("button","🔊 Hear the verdict",c).onclick=()=>hear(d.fileId);
 }
 
 function render({files,busy,error}){
-  tree(files);$("files").replaceChildren();
+  tree(files);$("files").replaceChildren();$("sample").disabled=false;$("up").disabled=!!busy;
   $("msg").textContent=busy?"The elf is investigating…":files.length?"":"Nothing here yet. Send the elf a document.";
   for(const f of [...files].reverse()){
     const c=el("article","",$("files")),d=f.doc;el("h3",f.name,c);
     if(!f.supported){el("p","I can read PDF, PNG, JPG, WEBP and TXT only.",c);continue}
     if(f.id===busy){el("p","🔎 "+(d?.stage||"Starting")+"…",c);continue}
-    const box=el("textarea",drafts[f.id]||"",c);box.rows=2;box.placeholder="Optional: check it against a job advert, rules or a checklist";box.oninput=()=>drafts[f.id]=box.value;
+    const box=el("textarea",drafts[f.id]||"",c);box.setAttribute("aria-label","Checklist for "+f.name);box.rows=2;box.placeholder="Optional: check it against a job advert, rules or a checklist";box.oninput=()=>drafts[f.id]=box.value;
     const b=el("button",d?"Send to the elf again":"Send to the elf",c);b.disabled=!!busy;
     b.onclick=()=>{b.disabled=true;call("/api/examine?id="+encodeURIComponent(f.id),"POST",{criteria:box.value})};
     if(d?.status==="failed")el("p","Failed: "+d.error,c,"mismatch");
@@ -143,8 +456,8 @@ function render({files,busy,error}){
   if(busy)setTimeout(()=>call("/api/docs"),2500);
 }
 async function request(path,method,body){
-  const res=await fetch(path,{method,headers:{"x-app-key":key},body:body&&JSON.stringify(body)});
-  if(!res.ok){if(res.status===401)sessionStorage.removeItem("key");throw new Error((await res.json()).error)}
+  const res=await fetch(path,{method,headers:{"x-app-key":key},body:body instanceof File?body:body&&JSON.stringify(body)});
+  if(!res.ok){if(res.status===401){sessionStorage.removeItem("key");key="";$("access").showModal()}throw new Error((await res.json()).error)}
   sessionStorage.setItem("key",key);
   return res;
 }
@@ -158,17 +471,39 @@ async function hear(id){
 }
 // One action: save to Box, then examine.
 async function send(file){
-  if(!file)return;
+  if(!file||$("up").disabled)return;
+  if(!key){$("pick").value="";$("access").showModal();return}
   $("msg").textContent="Carrying your document to the elf…";$("up").disabled=true;
-  try{const res=await fetch("/api/upload?name="+encodeURIComponent(file.name),{method:"POST",headers:{"x-app-key":key},body:file});
+  try{const res=await request("/api/upload?name="+encodeURIComponent(file.name),"POST",file);
     const out=await res.json();if(!res.ok)throw new Error(out.error);
     await call("/api/examine?id="+out.id,"POST",{criteria:$("std").value})}
-  catch(e){$("msg").textContent=e.message}
-  $("up").disabled=false;$("pick").value="";
+  catch(e){$("msg").textContent=e.message;$("up").disabled=false}
+  $("pick").value="";
 }
 $("up").onclick=()=>$("pick").click();$("pick").onchange=()=>send($("pick").files[0]);
-addEventListener("dragover",e=>e.preventDefault());addEventListener("drop",e=>{e.preventDefault();send(e.dataTransfer.files[0])});
-$("refresh").onclick=()=>call("/api/docs");
+addEventListener("dragover",e=>{e.preventDefault();$("drop").classList.add("drag")});
+addEventListener("dragleave",()=>$("drop").classList.remove("drag"));
+addEventListener("drop",e=>{e.preventDefault();$("drop").classList.remove("drag");send(e.dataTransfer.files[0])});
+$("refresh").onclick=()=>key?call("/api/docs"):$("access").showModal();
+$("login").onclick=()=>$("access").showModal();
+$("cancel").onclick=()=>$("access").close();
+$("access").querySelector("form").onsubmit=e=>{
+  e.preventDefault();key=$("secret").value;$("secret").value="";$("access").close();call("/api/docs");
+};
+$("sample").onclick=async()=>{
+  try{
+    const response=await fetch("/api/sample");
+    if(!response.ok)throw new Error("Sample unavailable");
+    const d=await response.json();
+    const c=el("article","",$("files"));
+    $("files").prepend(c);
+    el("h3",d.name,c);
+    el("p","Recorded example · no live analysis or upload",c);
+    results(d,c);
+    c.scrollIntoView();
+    $("sample").disabled=true;
+  }catch(e){$("msg").textContent=e.message}
+};
 $("mode").onclick=()=>$("mode").textContent=document.body.classList.toggle("serious")?"Festive mode":"Serious mode";
-call("/api/docs");
+if(key)call("/api/docs");
 </script></html>

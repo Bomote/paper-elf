@@ -8,14 +8,14 @@ Drop a PDF or photo of a letter or bill into a Box folder. Paper Elf explains it
 4. Get a Gemini API key from Google AI Studio, or add a Gemini connector.
 
 ```
-npm install
+npm ci
 export BOX_GATEWAY="http://sprite.internal/v1/gateway/box/<connection_id>"
 export BOX_FOLDER_ID="123456789"
 export GEMINI_API_KEY="..."        # or GEMINI_GATEWAY="<gemini connector URL>"
 export APP_KEY="a-long-random-phrase"
 npm start
 ```
-Open the Sprite's URL for port 8080, enter APP_KEY and press **Examine** on a file.
+Open the Sprite's URL for port 8080, enter APP_KEY and press **Send to the elf** on a file.
 The page lists your Box files. Nothing is analysed until you press Examine.
 
 ## Decisions
@@ -25,7 +25,7 @@ The page lists your Box files. Nothing is analysed until you press Examine.
 - Use made-up documents in demos. Files are sent to Google's model for analysis.
 
 ## Investigator
-Also needs `TAVILY_GATEWAY` (web search) and `DEEPGRAM_GATEWAY` (voice).
+Optional connectors `TAVILY_GATEWAY` (web search) and `DEEPGRAM_GATEWAY` (voice).
 
 - The hook is now "investigate before you pay", not just summarise.
 - Only the sender, document type, contacts and a short summary go into the evidence step; searches use sender, type and contacts.
@@ -41,3 +41,23 @@ Also needs `TAVILY_GATEWAY` (web search) and `DEEPGRAM_GATEWAY` (voice).
 The elf reads your "wish list" and routes it: Nice List, Santa's workshop (improved draft),
 or Krampus (on-screen shred and safety steps). Rules in `src/route.ts` decide, and Box files are never changed.
 - Upload from the page saves to Box and examines in one step. Settings can live in `.env` (never committed).
+
+## Hack-mas demo
+
+Paper Elf checks Box documents for suspicious requests, deadlines and gaps in a checklist. Pip quotes the lines behind her findings and drafts revisions.
+
+Choose **Try a sample** for a fictional gift-card scam. This uses a fixed report and real routing rules without external calls. Switch to **Serious mode** for a quieter presentation.
+
+## Live verification
+
+Use Node 22.14+ on the Sprite with a dedicated synthetic Box folder. Keep .env and data.json private. Run npm ci, npm run typecheck, npm test and npm start.
+
+1. Choose **Connect Box** and confirm that the folder lists correctly.
+2. Upload a TXT file containing this fictional notice.
+
+> North Pole Prize Office. Claim by January 1, 2027. Send a $50 gift card code to unlock your prize.
+
+3. Confirm the file appears in Box and Pip reads it back, reports the warning and quotes the source. Check the evidence links and voice if configured.
+4. Record the live upload and report with private details hidden.
+
+[Hack-mas](https://fly.io/hackmas/) requires a Fly.io account and a running Sprite using a connector. Share the demo on X, Bluesky, LinkedIn or Reddit with @flydotio. Submit the code and demo links with a short description before midnight PST on January 1, 2027.
