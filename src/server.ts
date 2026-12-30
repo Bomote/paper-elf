@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
-import { listFiles, download, type BoxFile } from "./box.ts";
+import { listFiles, download, upload, type BoxFile } from "./box.ts";
 import { analyze, MIME } from "./analyze.ts";
 import { load, save, type Doc } from "./store.ts";
 import { runChecks } from "./checks.ts";
@@ -56,12 +56,26 @@ createServer(async (req, res) => {
       if (!doc?.result) return send(404, '{"error":"Examine this file first"}');
       return res.writeHead(200, { "content-type": "audio/mpeg" }).end(await speak(verdict(doc)));
     }
+    if (req.method === "POST" && url.pathname === "/api/upload") {
+      const name = (url.searchParams.get("name") ?? "").replace(/[\\/]/g, "_").slice(-100);
+      if (!mimeOf(name)) return send(400, '{"error":"Upload a PDF, PNG, JPG, WEBP or TXT file"}');
+      const chunks: Buffer[] = [];
+      let size = 0;
+      for await (const chunk of req) {
+        if ((size += chunk.length) > 10_000_000) return send(413, '{"error":"File is over 10 MB"}');
+        chunks.push(chunk);
+      }
+      // The timestamp stops Box rejecting a repeated name.
+      const newId = await upload(BOX_FOLDER_ID!, `${Date.now()}-${name}`, Buffer.concat(chunks));
+      files = await listFiles(BOX_FOLDER_ID!);
+      return send(200, JSON.stringify({ id: newId }));
+    }
     if (req.method === "POST" && url.pathname === "/api/examine") {
       let body = "";
       for await (const chunk of req) if ((body += chunk).length > 20_000) return send(413, '{"error":"That standard is too long"}');
       const criteria = String(JSON.parse(body || "{}").criteria ?? "").slice(0, 4000);
       const file = files.find((f) => f.id === id);
-      if (!file || !mimeOf(file.name)) return send(400, '{"error":"Choose a PDF, PNG, JPG or WEBP from the list"}');
+      if (!file || !mimeOf(file.name)) return send(400, '{"error":"Choose a supported file from the list"}');
       if (busy) return send(409, '{"error":"The elf is busy with another file"}');
       busy = id;
       void examine(file, criteria).catch(console.error).finally(() => { busy = null; });

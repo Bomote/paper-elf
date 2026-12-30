@@ -23,3 +23,14 @@ export async function listFiles(folderId: string): Promise<BoxFile[]> {
 export async function download(id: string): Promise<Buffer> {
   return Buffer.from(await (await get(`/files/${id}/content`)).arrayBuffer());
 }
+
+export async function upload(folderId: string, name: string, data: Buffer): Promise<string> {
+  const form = new FormData();
+  // Box requires the attributes to come before the file.
+  form.append("attributes", JSON.stringify({ name, parent: { id: folderId } }));
+  form.append("file", new Blob([new Uint8Array(data)]), name);
+  const url = base().replace(/\/2\.0$/, "") + "/upload/files/content";
+  const res = await fetch(url, { method: "POST", body: form, signal: AbortSignal.timeout(120_000) });
+  if (!res.ok) throw new Error(`Box upload ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  return ((await res.json()) as { entries: { id: string }[] }).entries[0].id;
+}

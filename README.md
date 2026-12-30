@@ -40,3 +40,4 @@ Also needs `TAVILY_GATEWAY` (web search) and `DEEPGRAM_GATEWAY` (voice).
 ## The story
 The elf reads your "wish list" and routes it: Nice List, Santa's workshop (improved draft),
 or Krampus (on-screen shred and safety steps). Rules in `src/route.ts` decide, and Box files are never changed.
+- Upload from the page saves to Box and examines in one step. Settings can live in `.env` (never committed).

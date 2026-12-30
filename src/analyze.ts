@@ -46,7 +46,7 @@ export function parseAnalysis(text: string): Analysis {
 }
 
 export const MIME: Record<string, string> = {
-  pdf: "application/pdf", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp",
+  pdf: "application/pdf", txt: "text/plain", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp",
 };
 
 export async function askModel(parts: object[]): Promise<string> {
