@@ -1,6 +1,12 @@
 # Paper Elf
 Drop a PDF or photo of a letter or bill into a Box folder. Paper Elf explains it, lists deadlines, flags warning signs and drafts a reply.
 
+## Watch the live Sprite demo
+
+https://github.com/user-attachments/assets/f452c9c0-f17b-4cbc-8b02-040a9cc91452
+
+[Download the 25-second MP4](Paper-Elf-Live.mp4)
+
 ## Setup (inside your Sprite)
 1. In the Fly.io dashboard, add a **Box** connector and allow your Sprite to use it.
 2. Run `sprite-env connectors find box` and copy the gateway URL.
